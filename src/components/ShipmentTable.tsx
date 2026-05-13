@@ -1,0 +1,126 @@
+import { useState } from "react";
+import { shipments } from "../data/dashboard";
+import { AppIcon } from "./AppIcon";
+import { DataCard } from "./DataCard";
+import { StatusBadge } from "./StatusBadge";
+import type { IconName } from "../lib/icons";
+
+const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
+const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
+const avatar3 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
+const avatar4 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
+
+const DRIVER_AVATARS: Record<string, string> = {
+  "Ngozi Eze":     avatar1,
+  "Emeka Okeke":   avatar2,
+  "Fatima Bello":  avatar1,
+  "Segun Adebayo": avatar3,
+  "Aisha Musa":    avatar4,
+  "Chidi Okoro":   avatar2,
+  "Adaeze Nnamdi": avatar3,
+};
+
+function vehicleIcon(type: "roadster" | "truck" | "ebike"): IconName {
+  if (type === "roadster") return "roadsterLine";
+  if (type === "ebike") return "eBike2Line";
+  return "truckLine";
+}
+
+const TABS = ["All", "Pending", "Completed", "Cancelled"] as const;
+type Tab = (typeof TABS)[number];
+
+export function ShipmentTable() {
+  const [activeTab, setActiveTab] = useState<Tab>("All");
+
+  return (
+    <DataCard
+      title="Recent shipments"
+      action={
+        <div className="shipment-header-controls">
+          <div className="shipment-tabs" role="tablist">
+            {TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                className={`shipment-tab${activeTab === tab ? " active" : ""}`}
+                onClick={() => setActiveTab(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          <button className="button button-secondary shipment-filter-btn" type="button">
+            <AppIcon name="calendarEventLine" size={14} />
+            <span>Today</span>
+            <AppIcon name="arrowDownSLine" size={14} />
+          </button>
+          <button className="button button-secondary shipment-filter-btn" type="button">
+            <span>View all</span>
+          </button>
+        </div>
+      }
+    >
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Vehicle</th>
+              <th>Driver</th>
+              <th>Route</th>
+              <th>ETA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shipments.map((s) => (
+              <tr key={s.id}>
+                <td>
+                  <div className="order-id-cell">
+                    <span className="table-strong">{s.id}</span>
+                    <AppIcon name="ship2Line" size={12} className="copy-icon" />
+                  </div>
+                </td>
+                <td>
+                  <div className="vehicle-cell">
+                    <AppIcon name={vehicleIcon(s.vehicleType)} size={12} />
+                    <span className="vehicle-id">{s.vehicle}</span>
+                  </div>
+                </td>
+                <td>
+                  <div className="driver-cell">
+                    <img
+                      src={DRIVER_AVATARS[s.driver] ?? avatar1}
+                      alt={s.driver}
+                      className="table-avatar"
+                    />
+                    <span className="vehicle-id">{s.driver}</span>
+                  </div>
+                </td>
+                <td>
+                  <div className="route-col">
+                    <div className="route-col-stop">
+                      <span className="route-dot route-dot--origin" />
+                      <span className="route-col-name">{s.route[0]}</span>
+                    </div>
+                    <div className="route-col-line" />
+                    <div className="route-col-stop">
+                      <span className="route-dot route-dot--dest" />
+                      <span className="route-col-name route-col-name--muted">{s.route[1]}</span>
+                    </div>
+                  </div>
+                </td>
+                <td className="vehicle-id">{s.eta}</td>
+                <td>
+                  <StatusBadge label={s.status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </DataCard>
+  );
+}

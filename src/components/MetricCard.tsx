@@ -1,0 +1,41 @@
+import { AppIcon } from "./AppIcon";
+import type { IconName } from "../lib/icons";
+
+type MetricCardProps = {
+  label: string;
+  icon: IconName;
+  value: string;
+  comparison: string;
+  delta: string;
+  tone: "positive" | "negative";
+};
+
+export function MetricCard({
+  label,
+  icon,
+  value,
+  comparison,
+  delta,
+  tone
+}: MetricCardProps) {
+  return (
+    <article className="metric-card">
+      <div className="metric-label-row">
+        <div className="metric-label">
+          <AppIcon name={icon} size={14} />
+          <span>{label}</span>
+        </div>
+        <button className="icon-ghost" aria-label={`Open ${label} details`}>
+          <AppIcon name="more2Fill" size={14} />
+        </button>
+      </div>
+      <div className="metric-body">
+        <div className="metric-value">{value}</div>
+        <div className="metric-foot">
+          <span>{comparison}</span>
+          <span className={`delta-pill ${tone}`}>{delta}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
