@@ -9,7 +9,7 @@ import { ScheduleCard } from "../components/ScheduleCard";
 import { ShipmentTable } from "../components/ShipmentTable";
 
 function metricIcon(icon: string) {
-  if (icon === "truck-fill") return "truckFill" as const;
+  if (icon === "truck-fill") return "truckFillBlack" as const;
   if (icon === "box-3-fill") return "box3Fill" as const;
   if (icon === "map-pin-time-line") return "mapPinTimeLine" as const;
   return "errorWarningLine" as const;

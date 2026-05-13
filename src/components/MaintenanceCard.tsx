@@ -13,6 +13,7 @@ export function MaintenanceCard() {
   return (
     <DataCard
       title="Upcoming maintenance"
+      className="maintenance-card"
       action={
         <button className="icon-button small" type="button" aria-label="View all maintenance">
           <AppIcon name="arrowRightUpLongLine" size={14} />

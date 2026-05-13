@@ -5,6 +5,7 @@ export const icons = {
   logoVector: icon("Vector.svg"),
   overviewFill: icon("Overview fill.svg"),
   truckFill: icon("truck-fill.svg"),
+  truckFillBlack: icon("truck-fill black stroke.svg"),
   groupLine: icon("group-line.svg"),
   pieChart2Line: icon("pie-chart-2-line.svg"),
   mapLine: icon("map-line.svg"),
@@ -27,6 +28,7 @@ export const icons = {
   addLine: icon("add_line.svg"),
   sparkles2Fill: icon("sparkles_2_fill.svg"),
   box3Fill: icon("box-3-fill.svg"),
+  ringTodaysDelivery: icon("Ring for todays delivery card.svg"),
   mapPinTimeLine: icon("map-pin-time-line.svg"),
   errorWarningLine: icon("error-warning-line.svg"),
   arrowRightUpLongLine: icon("arrow-right-up-long-line.svg"),
@@ -41,8 +43,8 @@ export const icons = {
   ship2Line: icon("ship-2-line.svg"),
   filter3Line: icon("filter-3-line.svg"),
   locationLine: icon("location_line.svg"),
-  roadsterLine: icon("roadster-line.png"),
-  truckLine: icon("truck-line.png"),
+  roadsterLine: icon("roadster-line.svg"),
+  truckLine: icon("truck-line.svg"),
   commandFill: icon("more-2-fill.svg")
 } as const;
 

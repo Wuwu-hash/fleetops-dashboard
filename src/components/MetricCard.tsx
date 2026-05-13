@@ -18,6 +18,10 @@ export function MetricCard({
   delta,
   tone
 }: MetricCardProps) {
+  const slashIdx = value.indexOf(" / ");
+  const mainValue = slashIdx !== -1 ? value.slice(0, slashIdx) : value;
+  const subValue = slashIdx !== -1 ? value.slice(slashIdx) : null;
+
   return (
     <article className="metric-card">
       <div className="metric-label-row">
@@ -30,7 +34,10 @@ export function MetricCard({
         </button>
       </div>
       <div className="metric-body">
-        <div className="metric-value">{value}</div>
+        <div className="metric-value">
+          {mainValue}
+          {subValue && <span className="metric-value-sub">{subValue}</span>}
+        </div>
         <div className="metric-foot">
           <span>{comparison}</span>
           <span className={`delta-pill ${tone}`}>{delta}</span>

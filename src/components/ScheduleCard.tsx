@@ -6,6 +6,7 @@ export function ScheduleCard() {
   return (
     <DataCard
       title="Today’s delivery schedule"
+      className="schedule-card"
       action={
         <button className="icon-button small" aria-label="Open schedule">
           <AppIcon name="arrowRightUpLongLine" size={14} />
@@ -13,14 +14,13 @@ export function ScheduleCard() {
       }
     >
       <div className="timeline">
-        {schedule.map((item, index) => (
+        {schedule.map((item) => (
           <article
             key={item.orderId}
             className={`timeline-item ${item.muted ? "muted" : ""}`.trim()}
           >
             <div className="timeline-rail" aria-hidden="true">
               <span className="timeline-dot" />
-              {index < schedule.length - 1 ? <span className="timeline-line" /> : null}
             </div>
 
             <div className="timeline-content">
@@ -43,7 +43,7 @@ export function ScheduleCard() {
               </a>
               <div className="timeline-route">
                 <span>{item.origin}</span>
-                <AppIcon name="arrowRightLongLine" size={12} />
+                <AppIcon name="arrowRightLongLine" size={14} />
                 <span>{item.destination}</span>
               </div>
             </div>

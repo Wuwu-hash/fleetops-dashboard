@@ -13,6 +13,7 @@ export function ActiveDriversCard() {
   return (
     <DataCard
       title="Active drivers"
+      className="active-drivers-card"
       action={
         <button className="icon-button small" type="button" aria-label="View all drivers">
           <AppIcon name="arrowRightUpLongLine" size={14} />
@@ -21,7 +22,7 @@ export function ActiveDriversCard() {
     >
       <div className="driver-list">
         {activeDrivers.map((driver, i) => (
-          <div key={driver.name} className={`driver-item${driver.status !== "On route" ? " driver-item--muted" : ""}`}>
+          <div key={driver.name} className="driver-item">
             <img
               src={AVATARS[i % AVATARS.length]}
               alt={driver.name}
@@ -43,7 +44,7 @@ export function ActiveDriversCard() {
               </div>
               <div className="timeline-route">
                 <span>{driver.origin}</span>
-                <AppIcon name="arrowRightLongLine" size={12} />
+                <AppIcon name="arrowRightLongLine" size={14} />
                 <span>{driver.destination}</span>
               </div>
             </div>

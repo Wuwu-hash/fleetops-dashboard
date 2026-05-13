@@ -57,7 +57,7 @@ export const navSections: NavSection[] = [
     label: "Main menu",
     items: [
       { label: "Overview", icon: "overview-fill", active: true },
-      { label: "Fleet", icon: "truck-fill" },
+      { label: "Fleet status", icon: "truck-fill" },
       { label: "Drivers", icon: "group-line" },
       { label: "Analytics", icon: "pie-chart-2-line" }
     ]

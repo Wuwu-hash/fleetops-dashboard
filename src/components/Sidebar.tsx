@@ -5,6 +5,8 @@ import type { IconName } from "../lib/icons";
 
 type SidebarProps = {
   currentPage: string;
+  collapsed: boolean;
+  onToggle: () => void;
 };
 
 function navIconName(icon: string): IconName {
@@ -38,25 +40,27 @@ function navIconName(icon: string): IconName {
   }
 }
 
-export function Sidebar({ currentPage }: SidebarProps) {
+export function Sidebar({ currentPage, collapsed, onToggle }: SidebarProps) {
   return (
-    <aside className="sidebar">
-      <div className="sidebar-top">
+    <aside className={`sidebar${collapsed ? " sidebar--collapsed" : ""}`}>
+      <div className="sidebar-top" onClick={collapsed ? onToggle : undefined}>
         <div className="sidebar-brand">
           <AppIcon name="logoVector" size={18} />
-          <span>Fleetops</span>
+          {!collapsed && <span>Fleetops</span>}
         </div>
-        <button className="sidebar-collapse" type="button" aria-label="Collapse sidebar">
-          <AppIcon name="skipForwardMiniFill" size={16} />
-        </button>
+        {!collapsed && (
+          <button className="sidebar-collapse" type="button" aria-label="Collapse sidebar" onClick={onToggle}>
+            <AppIcon name="skipForwardMiniFill" size={16} />
+          </button>
+        )}
       </div>
 
       <div className="search-trigger" role="button" aria-label="Search" tabIndex={0}>
         <span className="search-trigger-main">
           <AppIcon name="searchLine" size={16} />
-          <span>Search</span>
+          {!collapsed && <span>Search</span>}
         </span>
-        <span className="kbd">⌘&nbsp;K</span>
+        {!collapsed && <span className="kbd">⌘&nbsp;K</span>}
       </div>
 
       <div className="sidebar-sections">
@@ -64,18 +68,19 @@ export function Sidebar({ currentPage }: SidebarProps) {
           <React.Fragment key={section.label || `section-${index}`}>
             {index > 0 && <div className="nav-divider" />}
             <div className="nav-section">
-              {section.label && <p className="nav-section-label">{section.label}</p>}
+              {!collapsed && section.label && <p className="nav-section-label">{section.label}</p>}
               <div className="nav-items">
                 {section.items.map((item) => {
                   const active = item.active || item.label === currentPage;
                   return (
                     <button
                       key={item.label}
-                      className={`nav-item ${active ? "active" : ""}`.trim()}
+                      className={`nav-item${active ? " active" : ""}${collapsed ? " nav-item--icon-only" : ""}`}
                       type="button"
+                      aria-label={item.label}
                     >
                       <AppIcon name={navIconName(item.icon)} size={16} />
-                      <span>{item.label}</span>
+                      {!collapsed && <span>{item.label}</span>}
                     </button>
                   );
                 })}
@@ -86,16 +91,22 @@ export function Sidebar({ currentPage }: SidebarProps) {
       </div>
 
       <div className="nav-section support-section">
-        <p className="nav-section-label">Support</p>
+        {!collapsed && <p className="nav-section-label">Support</p>}
         <div className="nav-items">
           {supportItems.map((item) => (
-            <button key={item.label} className="nav-item" type="button">
+            <button
+              key={item.label}
+              className={`nav-item${collapsed ? " nav-item--icon-only" : ""}`}
+              type="button"
+              aria-label={item.label}
+            >
               <AppIcon name={navIconName(item.icon)} size={16} />
-              <span>{item.label}</span>
+              {!collapsed && <span>{item.label}</span>}
             </button>
           ))}
         </div>
       </div>
+
     </aside>
   );
 }
