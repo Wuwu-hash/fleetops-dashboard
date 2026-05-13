@@ -543,9 +543,11 @@ img {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   gap: 8px;
+  align-items: start;
 }
 
-.timeline-item.muted {
+/* Muted: only the driver row greys out; time stays black */
+.timeline-item.muted .timeline-driver {
   color: var(--text-secondary);
 }
 
@@ -553,14 +555,14 @@ img {
   position: relative;
   display: flex;
   justify-content: center;
+  padding-top: 2px;
 }
 
 .timeline-dot {
   position: relative;
   z-index: 1;
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
   background: var(--bg-brand);
   flex-shrink: 0;
@@ -572,10 +574,14 @@ img {
 
 .timeline-line {
   position: absolute;
-  top: 18px;
-  bottom: -18px;
+  top: 14px;
+  bottom: -16px;
   width: 1px;
-  background: linear-gradient(180deg, rgba(255, 146, 86, 0.2), rgba(0, 0, 0, 0.02));
+  background: linear-gradient(180deg, rgba(255, 146, 86, 0.25), rgba(0, 0, 0, 0.04));
+}
+
+.timeline-item.muted .timeline-line {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.02));
 }
 
 .timeline-content {
@@ -596,6 +602,7 @@ img {
 
 .timeline-driver {
   justify-content: flex-start;
+  gap: 4px;
   font-size: 12px;
   font-weight: 500;
 }
