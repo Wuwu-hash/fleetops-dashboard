@@ -621,6 +621,10 @@ img {
   letter-spacing: -0.01em;
 }
 
+.metric-label img {
+  opacity: 0.4;
+}
+
 
 .metric-value {
   color: var(--text-primary);
@@ -1898,8 +1902,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 24px;
-  padding: 12px 0;
+  padding: 24px 0;
   line-height: 1;
   background: transparent;
   border: 0;
@@ -1907,6 +1910,14 @@ a:focus-visible {
   text-align: left;
   transition: background 120ms ease;
   border-radius: 8px;
+}
+
+.export-include-list > button:first-child {
+  padding-top: 0;
+}
+
+.export-include-list > button:last-child {
+  padding-bottom: 0;
 }
 
 .export-include-row:hover {
