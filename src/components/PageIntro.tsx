@@ -1,8 +1,9 @@
 import { AppIcon } from "./AppIcon";
-import { useAddNew } from "./DashboardShell";
+import { useAddNew, useExportReport } from "./DashboardShell";
 
 export function PageIntro() {
-  const openAddNew = useAddNew();
+  const openAddNew      = useAddNew();
+  const openExportReport = useExportReport();
 
   return (
     <section className="page-intro">
@@ -25,7 +26,7 @@ export function PageIntro() {
           <AppIcon name="settings7Line" size={14} />
           <span>Customise</span>
         </button>
-        <button className="button button-secondary" type="button">
+        <button className="button button-secondary" type="button" onClick={openExportReport}>
           <AppIcon name="upload2Fill" size={14} />
           <span>Export report</span>
         </button>

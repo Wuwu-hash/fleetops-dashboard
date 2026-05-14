@@ -46,7 +46,8 @@ export const icons = {
   locationLine: icon("location_line.svg"),
   roadsterLine: icon("roadster-line.svg"),
   truckLine: icon("truck-line.svg"),
-  commandFill: icon("more-2-fill.svg")
+  commandFill: icon("more-2-fill.svg"),
+  download2Fill: icon("download-2-fill.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;
