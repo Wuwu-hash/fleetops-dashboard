@@ -518,6 +518,10 @@ img {
   color: #ffffff;
 }
 
+.button-primary:hover {
+  background: #f07a3a;
+}
+
 .metrics-panel {
   display: flex;
   align-items: stretch;
