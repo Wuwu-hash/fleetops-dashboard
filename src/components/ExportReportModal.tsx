@@ -17,11 +17,11 @@ interface IncludeState {
 const FORMATS: Format[] = ["PDF", "CSV", "XLSX"];
 const DATE_RANGES: DateRangeOpt[] = ["Today", "This week", "This month", "This quarter", "Custom"];
 const INCLUDE_ROWS: Array<{ key: IncludeKey; label: string; meta: string }> = [
-  { key: "kpi",       label: "KPI summary",               meta: "4 metrics"  },
-  { key: "orders",    label: "Orders table",               meta: "218 rows"   },
-  { key: "schedule",  label: "Today's delivery schedule",  meta: "12 items"   },
-  { key: "drivers",   label: "Active drivers",             meta: "28 drivers" },
-  { key: "deliveries",label: "Upcoming deliveries",        meta: "9 vehicles" },
+  { key: "kpi",        label: "KPI summary",              meta: "4 metrics"  },
+  { key: "orders",     label: "Orders table",             meta: "218 rows"   },
+  { key: "schedule",   label: "Today's delivery schedule", meta: "12 items"  },
+  { key: "drivers",    label: "Active drivers",           meta: "28 drivers" },
+  { key: "deliveries", label: "Upcoming deliveries",      meta: "9 vehicles" },
 ];
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -36,17 +36,18 @@ export function ExportReportModal({ onClose, onExport }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
 
-  const [format, setFormat]       = useState<Format>("PDF");
-  const [dateRange, setDateRange] = useState<DateRangeOpt>("Today");
+  // ── No defaults on open ────────────────────────────────
+  const [format,      setFormat]      = useState<Format | null>(null);
+  const [dateRange,   setDateRange]   = useState<DateRangeOpt | null>(null);
   const [customStart, setCustomStart] = useState("");
   const [customEnd,   setCustomEnd]   = useState("");
-  const [includes, setIncludes]   = useState<IncludeState>({
-    kpi: true, orders: true, schedule: true, drivers: true, deliveries: true,
+  const [includes, setIncludes] = useState<IncludeState>({
+    kpi: false, orders: false, schedule: false, drivers: false, deliveries: false,
   });
 
-  const noneChecked     = Object.values(includes).every(v => !v);
+  const noneChecked      = Object.values(includes).every(v => !v);
   const customIncomplete = dateRange === "Custom" && (!customStart || !customEnd);
-  const exportDisabled  = noneChecked || customIncomplete;
+  const exportDisabled   = !format || !dateRange || noneChecked || customIncomplete;
 
   const dismiss = useCallback(() => {
     if (closing) return;
@@ -70,7 +71,7 @@ export function ExportReportModal({ onClose, onExport }: Props) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") { dismiss(); return; }
       if (e.key === "Tab") {
-        const els = getFocusable();
+        const els   = getFocusable();
         const first = els[0];
         const last  = els[els.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -89,9 +90,8 @@ export function ExportReportModal({ onClose, onExport }: Props) {
     if (e.target === e.currentTarget) dismiss();
   };
 
-  const toggleInclude = (key: IncludeKey) => {
+  const toggleInclude = (key: IncludeKey) =>
     setIncludes(prev => ({ ...prev, [key]: !prev[key] }));
-  };
 
   return (
     <div
@@ -147,7 +147,7 @@ export function ExportReportModal({ onClose, onExport }: Props) {
                 <button
                   key={d}
                   type="button"
-                  className={`export-chip export-chip--date${dateRange === d ? " export-chip--active" : ""}`}
+                  className={`export-chip${dateRange === d ? " export-chip--active" : ""}`}
                   onClick={() => setDateRange(d)}
                   aria-pressed={dateRange === d}
                 >
@@ -219,26 +219,33 @@ export function ExportReportModal({ onClose, onExport }: Props) {
 
         {/* ── Footer ───────────────────────────────────────── */}
         <div className="export-footer">
-          <button type="button" className="export-btn export-btn--cancel" onClick={dismiss}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="export-btn export-btn--export"
-            onClick={handleExport}
-            disabled={exportDisabled}
-            aria-disabled={exportDisabled}
-          >
-            <img
-              src={icons.download2Fill}
-              alt=""
-              aria-hidden="true"
-              width={14}
-              height={14}
-              style={{ filter: "brightness(0) invert(1)" }}
-            />
-            Export
-          </button>
+          {exportDisabled && (
+            <p className="export-footer-hint">
+              Select a format, date range, and at least one item to export
+            </p>
+          )}
+          <div className="export-footer-btns">
+            <button type="button" className="export-btn export-btn--cancel" onClick={dismiss}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="export-btn export-btn--export"
+              onClick={handleExport}
+              disabled={exportDisabled}
+              aria-disabled={exportDisabled}
+            >
+              <img
+                src={icons.download2Fill}
+                alt=""
+                aria-hidden="true"
+                width={14}
+                height={14}
+                style={{ filter: "brightness(0) invert(1)" }}
+              />
+              Export
+            </button>
+          </div>
         </div>
       </div>
     </div>
