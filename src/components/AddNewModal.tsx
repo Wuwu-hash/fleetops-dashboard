@@ -1,18 +1,25 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
 import closeIcon from "../../assets/icons/close-regular.svg";
 import boxIcon from "../../assets/icons/box-3-fill-white.svg";
 import truckIcon from "../../assets/icons/truck-filled-white.svg";
-import modalBg from "../../assets/modal-bg.svg";
 
 type Props = {
   onClose: () => void;
 };
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const CLOSE_DURATION = 150;
 
 export function AddNewModal({ onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+
+  const dismiss = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(onClose, CLOSE_DURATION);
+  }, [closing, onClose]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -22,7 +29,7 @@ export function AddNewModal({ onClose }: Props) {
     getFocusable()[0]?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { onClose(); return; }
+      if (e.key === "Escape") { dismiss(); return; }
       if (e.key === "Tab") {
         const els = getFocusable();
         const first = els[0];
@@ -37,16 +44,17 @@ export function AddNewModal({ onClose }: Props) {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [dismiss]);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) onClose();
+    if (e.target === e.currentTarget) dismiss();
   };
 
   return (
-    <div className="modal-backdrop" onClick={handleBackdropClick}>
-      <img className="modal-bg-img" src={modalBg} alt="" aria-hidden="true" />
-
+    <div
+      className={`modal-backdrop${closing ? " closing" : ""}`}
+      onClick={handleBackdropClick}
+    >
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -59,13 +67,13 @@ export function AddNewModal({ onClose }: Props) {
             <h2 id="add-new-title" className="modal-title">Add new</h2>
             <p className="modal-subtitle">What would you like to create?</p>
           </div>
-          <button className="modal-close-btn" type="button" aria-label="Close" onClick={onClose}>
+          <button className="modal-close-btn" type="button" aria-label="Close" onClick={dismiss}>
             <img src={closeIcon} alt="" aria-hidden="true" width={16} height={16} />
           </button>
         </div>
 
         <div className="modal-cards">
-          <button className="add-new-card" type="button" onClick={onClose} aria-label="Create new shipment">
+          <button className="add-new-card" type="button" onClick={dismiss} aria-label="Create new shipment">
             <div className="add-new-card-icon-bubble">
               <img src={boxIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>
@@ -75,7 +83,7 @@ export function AddNewModal({ onClose }: Props) {
             </div>
           </button>
 
-          <button className="add-new-card" type="button" onClick={onClose} aria-label="Register new vehicle">
+          <button className="add-new-card" type="button" onClick={dismiss} aria-label="Register new vehicle">
             <div className="add-new-card-icon-bubble">
               <img src={truckIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>
