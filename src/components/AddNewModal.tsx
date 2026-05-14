@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import { AppIcon } from "./AppIcon";
+
+import closeIcon from "../../assets/icons/close-regular.svg";
+import boxIcon from "../../assets/icons/box-3-fill-white.svg";
+import truckIcon from "../../assets/icons/truck-filled-white.svg";
+import modalBg from "../../assets/modal-bg.svg";
 
 type Props = {
   onClose: () => void;
@@ -19,20 +23,15 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
     getFocusable()[0]?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
+      if (e.key === "Escape") { onClose(); return; }
       if (e.key === "Tab") {
         const els = getFocusable();
         const first = els[0];
         const last = els[els.length - 1];
         if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
+          e.preventDefault(); last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
+          e.preventDefault(); first.focus();
         }
       }
     };
@@ -50,6 +49,8 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={handleBackdropClick}>
+      <img className="modal-bg-img" src={modalBg} alt="" aria-hidden="true" />
+
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -57,27 +58,22 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
         aria-modal="true"
         aria-labelledby="add-new-title"
       >
+        {/* Header */}
         <div className="modal-header">
           <div className="modal-header-text">
             <h2 id="add-new-title" className="modal-title">Add new</h2>
             <p className="modal-subtitle">What would you like to create?</p>
           </div>
           <button className="modal-close-btn" type="button" aria-label="Close" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M12 4L4 12M4 4l8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <img src={closeIcon} alt="" aria-hidden="true" width={16} height={16} />
           </button>
         </div>
 
+        {/* Cards */}
         <div className="modal-cards">
-          <button
-            className="add-new-card"
-            type="button"
-            onClick={onClose}
-            aria-label="Create new shipment"
-          >
+          <button className="add-new-card" type="button" onClick={onClose} aria-label="Create new shipment">
             <div className="add-new-card-icon-bubble">
-              <AppIcon name="box3Fill" size={17} className="add-new-card-icon-img" />
+              <img src={boxIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>
             <div className="add-new-card-body">
               <p className="add-new-card-title">Shipment</p>
@@ -85,14 +81,9 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
             </div>
           </button>
 
-          <button
-            className="add-new-card"
-            type="button"
-            onClick={onClose}
-            aria-label="Register new vehicle"
-          >
+          <button className="add-new-card" type="button" onClick={onClose} aria-label="Register new vehicle">
             <div className="add-new-card-icon-bubble">
-              <AppIcon name="truckFill" size={16} className="add-new-card-icon-img" />
+              <img src={truckIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>
             <div className="add-new-card-body">
               <p className="add-new-card-title">Vehicle</p>

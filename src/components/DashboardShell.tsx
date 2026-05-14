@@ -1,8 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { AddNewModal } from "./AddNewModal";
+
+export const AddNewContext = createContext<() => void>(() => {});
+export const useAddNew = () => useContext(AddNewContext);
 
 type DashboardShellProps = {
   currentPage: string;
@@ -15,6 +18,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   const addNewTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
+    <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
       <Sidebar
         currentPage={currentPage}
@@ -37,5 +41,6 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
         />
       )}
     </div>
+    </AddNewContext.Provider>
   );
 }

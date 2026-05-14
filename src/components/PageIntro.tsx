@@ -1,6 +1,9 @@
 import { AppIcon } from "./AppIcon";
+import { useAddNew } from "./DashboardShell";
 
 export function PageIntro() {
+  const openAddNew = useAddNew();
+
   return (
     <section className="page-intro">
       <div className="page-intro-copy">
@@ -26,7 +29,7 @@ export function PageIntro() {
           <AppIcon name="upload2Fill" size={14} />
           <span>Export report</span>
         </button>
-        <button className="button button-primary" type="button">
+        <button className="button button-primary" type="button" onClick={openAddNew}>
           <AppIcon name="addLine" size={14} />
           <span>Add new</span>
         </button>
