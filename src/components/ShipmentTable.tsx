@@ -102,7 +102,9 @@ export function ShipmentTable() {
                 <td>
                   <div className="route-col">
                     <div className="route-col-stop">
-                      <span className="route-dot route-dot--origin" />
+                      <span className="route-icon-wrap">
+                        <span className={`route-dot ${s.status === "Upcoming" ? "route-dot--upcoming" : "route-dot--origin"}`} />
+                      </span>
                       <span className="route-col-name">{s.route[0]}</span>
                     </div>
                     <div className="route-col-stop">

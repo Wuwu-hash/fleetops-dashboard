@@ -781,22 +781,32 @@ img {
   position: relative;
 }
 
-/* Vertical connector line between origin dot and destination pin */
+/* Vertical connector — dashed, aligned to icon center (6px from left) */
 .route-col::before {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 11px;
-  bottom: 11px;
-  width: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 0;
+  border-left: 1px dashed rgba(0, 0, 0, 0.15);
 }
 
 .route-col-stop {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   position: relative;
+}
+
+/* 12px wrapper aligns origin dot and destination pin to the same x */
+.route-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 
 .route-dot {
@@ -804,11 +814,16 @@ img {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  margin-left: 1px;
 }
 
-.route-dot--origin { background: var(--text-positive-bright); }
-.route-dot--dest   { background: rgba(0, 0, 0, 0.2); }
+.route-dot--origin   { background: var(--text-positive-bright); }
+.route-dot--upcoming { background: rgba(0, 0, 0, 0.2); }
+
+/* Destination pin: muted gray */
+.route-icon-dest {
+  opacity: 0.35;
+  flex-shrink: 0;
+}
 
 .route-col-name {
   font-size: 11px;
