@@ -1349,6 +1349,12 @@ img {
   box-shadow: 0 3px 3px rgba(148,148,148,0.1);
 }
 
+/* ── Shipment table card ──────────────────────────────────── */
+
+.shipment-card .card-body {
+  padding: 0;
+}
+
 /* ── Shipment filter tabs ─────────────────────────────────── */
 
 .shipment-header-controls {

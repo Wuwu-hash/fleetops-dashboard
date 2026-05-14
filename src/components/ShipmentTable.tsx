@@ -34,6 +34,7 @@ export function ShipmentTable() {
 
   return (
     <DataCard
+      className="shipment-card"
       title="Recent shipments"
       action={
         <div className="shipment-header-controls">
