@@ -1531,31 +1531,6 @@ a:focus-visible {
   }
 }
 
-/* ── Add new button (topbar) ─────────────────────────────── */
-.add-new-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  background: var(--bg-brand);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background 150ms ease, opacity 150ms ease;
-  white-space: nowrap;
-}
-
-.add-new-btn:hover {
-  background: #f07a3a;
-}
-
-.add-new-btn-icon {
-  filter: brightness(0) invert(1);
-}
 
 /* ── Modal backdrop ──────────────────────────────────────── */
 .modal-backdrop {

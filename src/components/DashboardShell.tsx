@@ -1,4 +1,4 @@
-import { useState, useRef, createContext, useContext } from "react";
+import { useState, createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -15,32 +15,24 @@ type DashboardShellProps = {
 export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [addNewOpen, setAddNewOpen] = useState(false);
-  const addNewTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
-    <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
-      <Sidebar
-        currentPage={currentPage}
-        collapsed={collapsed}
-        onToggle={() => setCollapsed(c => !c)}
-      />
-      <div className="app-main">
-        <TopBar
+      <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
+        <Sidebar
           currentPage={currentPage}
-          addNewRef={addNewTriggerRef}
-          onAddNew={() => setAddNewOpen(true)}
+          collapsed={collapsed}
+          onToggle={() => setCollapsed(c => !c)}
         />
-        <main className="app-content">{children}</main>
-      </div>
+        <div className="app-main">
+          <TopBar currentPage={currentPage} />
+          <main className="app-content">{children}</main>
+        </div>
 
-      {addNewOpen && (
-        <AddNewModal
-          onClose={() => setAddNewOpen(false)}
-          triggerRef={addNewTriggerRef}
-        />
-      )}
-    </div>
+        {addNewOpen && (
+          <AddNewModal onClose={() => setAddNewOpen(false)} />
+        )}
+      </div>
     </AddNewContext.Provider>
   );
 }

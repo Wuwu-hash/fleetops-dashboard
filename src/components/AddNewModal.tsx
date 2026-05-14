@@ -7,12 +7,11 @@ import modalBg from "../../assets/modal-bg.svg";
 
 type Props = {
   onClose: () => void;
-  triggerRef: React.RefObject<HTMLButtonElement | null>;
 };
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-export function AddNewModal({ onClose, triggerRef }: Props) {
+export function AddNewModal({ onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,11 +36,8 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      triggerRef.current?.focus();
-    };
-  }, [onClose, triggerRef]);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
@@ -58,7 +54,6 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
         aria-modal="true"
         aria-labelledby="add-new-title"
       >
-        {/* Header */}
         <div className="modal-header">
           <div className="modal-header-text">
             <h2 id="add-new-title" className="modal-title">Add new</h2>
@@ -69,7 +64,6 @@ export function AddNewModal({ onClose, triggerRef }: Props) {
           </button>
         </div>
 
-        {/* Cards */}
         <div className="modal-cards">
           <button className="add-new-card" type="button" onClick={onClose} aria-label="Create new shipment">
             <div className="add-new-card-icon-bubble">
