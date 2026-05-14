@@ -405,7 +405,7 @@ img {
 }
 
 .theme-pill-button.active {
-  background: rgba(255, 146, 86, 0.18);
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .app-content {
@@ -1449,6 +1449,12 @@ button:focus-visible,
 a:focus-visible {
   outline: 2px solid rgba(246, 98, 17, 0.5);
   outline-offset: 2px;
+}
+
+.icon-button:focus-visible,
+.theme-pill-button:focus-visible,
+.icon-ghost:focus-visible {
+  outline: none;
 }
 
 @media (max-width: 1180px) {
