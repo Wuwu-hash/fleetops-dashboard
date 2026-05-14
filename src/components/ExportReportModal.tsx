@@ -219,11 +219,6 @@ export function ExportReportModal({ onClose, onExport }: Props) {
 
         {/* ── Footer ───────────────────────────────────────── */}
         <div className="export-footer">
-          {exportDisabled && (
-            <p className="export-footer-hint">
-              Select a format, date range, and at least one item to export
-            </p>
-          )}
           <div className="export-footer-btns">
             <button type="button" className="export-btn export-btn--cancel" onClick={dismiss}>
               Cancel

@@ -1797,6 +1797,7 @@ a:focus-visible {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
+  font-synthesis: none;
   letter-spacing: -0.084px;
   color: #000;
 }
@@ -1893,7 +1894,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 12px 4px;
+  padding: 12px 0;
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -1933,6 +1934,7 @@ a:focus-visible {
 .export-include-label {
   font-size: 14px;
   font-weight: 500;
+  font-synthesis: none;
   letter-spacing: -0.112px;
   color: #000;
 }
@@ -1952,36 +1954,23 @@ a:focus-visible {
 /* ── Footer ────────────────────────────────────────────── */
 .export-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
   padding: 16px;
   background: #fafafa;
   border-radius: 0 0 24px 24px;
   border-top: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.export-footer-hint {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.4);
-  flex: 1;
-  line-height: 1.4;
-}
-
 .export-footer-btns {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  display: contents;
 }
 
 .export-btn {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 120px;
   padding: 15px 12px;
   border-radius: 12px;
   font-size: 14px;
