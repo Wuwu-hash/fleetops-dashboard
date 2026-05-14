@@ -361,51 +361,93 @@ img {
   gap: 8px;
 }
 
-.icon-button,
-.theme-pill-button,
-.icon-ghost {
+/* ── Topbar action cluster ───────────────────────────────── */
+.topbar-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background 150ms ease;
 }
 
-.icon-button.small {
+.topbar-btn:hover {
+  background: #fafafa;
+}
+
+/* Theme toggle pill */
+.theme-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 2px 4px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 50px;
+  transition: background 150ms ease;
+}
+
+.theme-toggle-pill:hover {
+  background: #fafafa;
+}
+
+.theme-toggle-btn {
   width: 24px;
   height: 24px;
-  border-radius: 999px;
-  background: var(--bg-surface-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 150ms ease;
+  flex-shrink: 0;
 }
 
+.theme-toggle-btn--active {
+  background: rgba(255, 146, 86, 0.12);
+}
+
+/* Notification unread dot */
+.notification-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: #ff9256;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+}
+
+/* Refresh spin animation */
+.icon-spinning {
+  animation: icon-spin 600ms ease-in-out;
+}
+
+@keyframes icon-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* icon-ghost kept for use elsewhere in the UI */
 .icon-ghost {
   width: 24px;
   height: 24px;
   border: 0;
   background: transparent;
-}
-
-.theme-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-}
-
-.theme-pill-button {
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-}
-
-.theme-pill-button.active {
-  background: rgba(0, 0, 0, 0.06);
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 .app-content {
@@ -1451,8 +1493,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-.icon-button:focus-visible,
-.theme-pill-button:focus-visible,
+.topbar-btn:focus-visible,
+.theme-toggle-btn:focus-visible,
 .icon-ghost:focus-visible {
   outline: none;
 }
