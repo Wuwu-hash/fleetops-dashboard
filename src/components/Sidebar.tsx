@@ -81,6 +81,7 @@ export function Sidebar({ currentPage, collapsed, onToggle }: SidebarProps) {
                     >
                       <AppIcon name={navIconName(item.icon)} size={16} />
                       {!collapsed && <span>{item.label}</span>}
+                      {collapsed && <span className="nav-tooltip" role="tooltip">{item.label}</span>}
                     </button>
                   );
                 })}
@@ -102,6 +103,7 @@ export function Sidebar({ currentPage, collapsed, onToggle }: SidebarProps) {
             >
               <AppIcon name={navIconName(item.icon)} size={16} />
               {!collapsed && <span>{item.label}</span>}
+              {collapsed && <span className="nav-tooltip" role="tooltip">{item.label}</span>}
             </button>
           ))}
         </div>

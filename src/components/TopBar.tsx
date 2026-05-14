@@ -2,9 +2,11 @@ import { AppIcon } from "./AppIcon";
 
 type TopBarProps = {
   currentPage: string;
+  addNewRef: React.RefObject<HTMLButtonElement | null>;
+  onAddNew: () => void;
 };
 
-export function TopBar({ currentPage }: TopBarProps) {
+export function TopBar({ currentPage, addNewRef, onAddNew }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="topbar-title">{currentPage}</div>
@@ -25,6 +27,17 @@ export function TopBar({ currentPage }: TopBarProps) {
 
         <button className="icon-button" aria-label="Notifications">
           <AppIcon name="notification4Fill" size={16} />
+        </button>
+
+        <button
+          ref={addNewRef}
+          className="add-new-btn"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onAddNew}
+        >
+          <AppIcon name="addLine" size={14} className="add-new-btn-icon" />
+          Add new
         </button>
       </div>
     </header>
