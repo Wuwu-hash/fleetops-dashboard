@@ -730,7 +730,7 @@ img {
   text-align: left;
   vertical-align: middle;
   font-size: 12px;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.004em;
 }
 
 .data-table th {
@@ -762,7 +762,7 @@ img {
   color: rgba(0, 0, 0, 0.4);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.004em;
 }
 
 .table-avatar {
@@ -816,7 +816,7 @@ img {
   border-radius: 999px;
 }
 
-.route-dot--origin   { background: var(--text-positive-bright); }
+.route-dot--origin   { background: var(--bg-brand); }
 .route-dot--upcoming { background: rgba(0, 0, 0, 0.2); }
 
 /* Destination pin: muted gray */
@@ -826,16 +826,16 @@ img {
 }
 
 .route-col-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
-  letter-spacing: -0.006em;
+  letter-spacing: -0.004em;
 }
 
 .route-col-name--muted {
   color: rgba(0, 0, 0, 0.4);
-  font-weight: 400;
-  letter-spacing: -0.006em;
+  font-weight: 500;
+  letter-spacing: -0.004em;
 }
 
 .data-table thead tr {
