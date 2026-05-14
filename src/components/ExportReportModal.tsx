@@ -191,8 +191,9 @@ export function ExportReportModal({ onClose, onExport }: Props) {
             <p className="export-section-label">Include</p>
             <div className="export-include-list">
               {INCLUDE_ROWS.map((row, i) => (
-                <div key={row.key}>
+                <>
                   <button
+                    key={row.key}
                     type="button"
                     className="export-include-row"
                     onClick={() => toggleInclude(row.key)}
@@ -210,8 +211,8 @@ export function ExportReportModal({ onClose, onExport }: Props) {
                     </div>
                     <span className="export-include-meta">{row.meta}</span>
                   </button>
-                  {i < INCLUDE_ROWS.length - 1 && <div className="export-row-divider" />}
-                </div>
+                  {i < INCLUDE_ROWS.length - 1 && <div key={`d${i}`} className="export-row-divider" />}
+                </>
               ))}
             </div>
           </div>

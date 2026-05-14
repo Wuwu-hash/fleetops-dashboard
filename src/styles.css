@@ -1698,6 +1698,10 @@ a:focus-visible {
   background: #f4f4f4;
 }
 
+.modal-close-btn:focus-visible {
+  outline: none;
+}
+
 /* ── Modal cards ─────────────────────────────────────────── */
 .modal-cards {
   display: flex;
@@ -1894,7 +1898,9 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-height: 24px;
   padding: 12px 0;
+  line-height: 1;
   background: transparent;
   border: 0;
   cursor: pointer;
