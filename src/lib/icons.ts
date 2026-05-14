@@ -21,7 +21,7 @@ export const icons = {
   refreshLine: icon("refresh-line.svg"),
   moonLine: icon("moon-line.svg"),
   sunFill: icon("sun-fill.svg"),
-  notification4Fill: icon("notification-4-fill.svg"),
+  notification4Fill: icon("notification-4-line.svg"),
   skipForwardMiniFill: icon("skip-forward-mini-fill.svg"),
   settings7Line: icon("settings_7_line.svg"),
   upload2Fill: icon("upload-2-fill.svg"),
