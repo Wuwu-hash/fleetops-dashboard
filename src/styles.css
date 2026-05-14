@@ -90,7 +90,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 0;
+  padding: 0 0 20px 0;
   background: var(--bg-app);
   border-right: 1px solid var(--border-subtle);
 }
@@ -109,7 +109,7 @@ img {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 20px;
+  height: 60px;
   padding: 0 16px;
   flex-shrink: 0;
 }
@@ -160,7 +160,7 @@ img {
   flex: 1;
   flex-direction: column;
   gap: 16px;
-  padding: 24px 0;
+  padding: 21px 0;
 }
 
 .nav-section {
@@ -259,13 +259,13 @@ img {
 /* ── Collapsed sidebar ────────────────────────────────────── */
 
 .sidebar--collapsed {
-  padding: 20px 0;
-  gap: 21px;
+  padding: 0 0 20px 0;
+  gap: 0;
   overflow: hidden;
 }
 
 .sidebar--collapsed .sidebar-top {
-  height: auto;
+  height: 60px;
   justify-content: center;
   padding: 0;
   cursor: pointer;
@@ -277,7 +277,7 @@ img {
 }
 
 .sidebar--collapsed .sidebar-sections {
-  padding: 0 8px;
+  padding: 21px 8px;
 }
 
 .sidebar--collapsed .support-section {
@@ -304,8 +304,8 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 60px;
-  padding: 14px 16px;
+  height: 60px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.74);
   backdrop-filter: blur(18px);
@@ -726,11 +726,18 @@ img {
 
 .data-table th,
 .data-table td {
-  padding: 16px;
   border-bottom: 1px solid var(--border-subtle);
   text-align: left;
   vertical-align: middle;
   font-size: 12px;
+}
+
+.data-table th {
+  padding: 14px 16px;
+}
+
+.data-table td {
+  padding: 20px 16px;
 }
 
 .order-id-cell {
@@ -768,14 +775,26 @@ img {
 .route-col {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 6px;
   position: relative;
+}
+
+/* Vertical connector line between origin dot and destination pin */
+.route-col::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .route-col-stop {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  position: relative;
 }
 
 .route-dot {
@@ -789,13 +808,6 @@ img {
 .route-dot--origin { background: var(--text-positive-bright); }
 .route-dot--dest   { background: rgba(0, 0, 0, 0.2); }
 
-.route-col-line {
-  width: 1px;
-  height: 8px;
-  background: var(--border-default);
-  margin-left: 4px;
-}
-
 .route-col-name {
   font-size: 11px;
   font-weight: 500;
@@ -805,6 +817,10 @@ img {
 .route-col-name--muted {
   color: rgba(0, 0, 0, 0.4);
   font-weight: 400;
+}
+
+.data-table thead tr {
+  background: var(--bg-surface-muted);
 }
 
 .data-table th {
@@ -860,10 +876,17 @@ img {
   color: var(--text-warning);
 }
 
-.badge-neutral {
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+.badge-delivered {
+  background: var(--bg-positive-soft);
   color: var(--text-primary);
+}
+
+.badge-upcoming {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 4px;
 }
 
 /* ── Panel stacks ─────────────────────────────────────────── */
@@ -1319,15 +1342,15 @@ img {
 .shipment-tabs {
   display: inline-flex;
   align-items: center;
-  padding: 3px;
-  border-radius: var(--radius-md);
+  padding: 4px;
+  border-radius: 12px;
   background: var(--bg-surface-muted);
   border: 1px solid var(--border-subtle);
 }
 
 .shipment-tab {
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 400;
   letter-spacing: -0.008em;
@@ -1336,15 +1359,13 @@ img {
   cursor: pointer;
   transition:
     background-color 140ms ease,
-    color 140ms ease,
-    box-shadow 140ms ease;
+    color 140ms ease;
 }
 
 .shipment-tab.active {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-weight: 500;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  background: var(--bg-brand);
+  color: #fff;
+  border: 1px solid rgba(18, 18, 18, 0.05);
 }
 
 .shipment-filter-btn {

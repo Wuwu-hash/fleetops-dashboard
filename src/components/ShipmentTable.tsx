@@ -80,7 +80,7 @@ export function ShipmentTable() {
                 <td>
                   <div className="order-id-cell">
                     <span className="table-strong">{s.id}</span>
-                    <AppIcon name="ship2Line" size={12} className="copy-icon" />
+                    <AppIcon name="fileCopyLine" size={12} className="copy-icon" />
                   </div>
                 </td>
                 <td>
@@ -105,9 +105,8 @@ export function ShipmentTable() {
                       <span className="route-dot route-dot--origin" />
                       <span className="route-col-name">{s.route[0]}</span>
                     </div>
-                    <div className="route-col-line" />
                     <div className="route-col-stop">
-                      <span className="route-dot route-dot--dest" />
+                      <AppIcon name="locationLine" size={12} className="route-icon-dest" />
                       <span className="route-col-name route-col-name--muted">{s.route[1]}</span>
                     </div>
                   </div>
