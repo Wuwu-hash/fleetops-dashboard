@@ -1316,6 +1316,10 @@ img {
   box-shadow: 0 3px 3px rgba(148,148,148,0.1), 0 1px 10px rgba(148,148,148,0.09);
 }
 
+.map-filter-value {
+  font-weight: 500;
+}
+
 .map-search-input {
   display: inline-flex;
   align-items: center;

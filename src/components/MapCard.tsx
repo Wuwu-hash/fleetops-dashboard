@@ -86,19 +86,19 @@ export function MapCard() {
             <button className="map-filter-btn" type="button">
               <AppIcon name="filter3Line" size={14} />
               <span>Status:</span>
-              <span>All</span>
+              <span className="map-filter-value">All</span>
               <AppIcon name="arrowDownSLine" size={16} />
             </button>
             <button className="map-filter-btn" type="button">
               <AppIcon name="locationLine" size={14} />
               <span>Region:</span>
-              <span>All regions</span>
+              <span className="map-filter-value">All regions</span>
               <AppIcon name="arrowDownSLine" size={16} />
             </button>
             <button className="map-filter-btn" type="button">
               <AppIcon name="filter3Line" size={14} />
               <span>Vehicle:</span>
-              <span>All</span>
+              <span className="map-filter-value">All</span>
               <AppIcon name="arrowDownSLine" size={16} />
             </button>
             <div className="map-search-input">
