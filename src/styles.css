@@ -1496,9 +1496,14 @@ img {
   transition: border-color 150ms ease, background 150ms ease;
 }
 
-.map-search-input:focus-within {
-  border-color: rgba(0, 0, 0, 0.08);
+.map-search-input:hover {
   background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.map-search-input:focus-within {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .map-search-icon {
