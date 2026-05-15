@@ -189,7 +189,7 @@ export function MapCard() {
               <input
                 type="text"
                 className="map-search-field"
-                placeholder="Search for fleets"
+                placeholder="Search by ID, driver or region"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
               />
