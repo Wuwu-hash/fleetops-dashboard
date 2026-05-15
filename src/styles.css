@@ -2589,6 +2589,18 @@ a:focus-visible {
   border-color: rgba(229, 72, 77, 0.2);
 }
 
+/* Unreadable / corrupted file message */
+.bu-doc-unreadable {
+  padding: 16px;
+  margin: 0 16px 16px;
+  border-radius: 8px;
+  background: #fff8f0;
+  border: 1px solid rgba(255, 146, 86, 0.25);
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(0, 0, 0, 0.55);
+}
+
 /* Form fields grid inside card */
 .bu-doc-fields {
   display: grid;

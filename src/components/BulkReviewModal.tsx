@@ -387,7 +387,7 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
                   <div className="bu-doc-info">
                     <p className="bu-doc-filename">{card.fileName}</p>
                     <p className="bu-doc-subtitle">
-                      {card.status === "ready" ? "All fields extracted" : "Some fields need review"}
+                      {card.subtitle ?? (card.status === "ready" ? "All fields extracted" : "Some fields need review")}
                     </p>
                   </div>
                   <span className={`bu-status-pill bu-status-pill--${card.status}`}>
@@ -406,7 +406,11 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
                 </div>
 
                 {/* Form fields */}
-                {mode === "vehicle" ? (
+                {card.unreadable ? (
+                  <div className="bu-doc-unreadable">
+                    Unable to extract shipments from this file. The file may be corrupted or in an unsupported format. Please check the file and try again, or create shipments manually.
+                  </div>
+                ) : mode === "vehicle" ? (
                   <VehicleCardBody
                     card={card}
                     vals={fieldVals[card.id] ?? {}}
