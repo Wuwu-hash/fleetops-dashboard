@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { AppIcon } from "./AppIcon";
+import { MapFilterDropdown } from "./MapFilterDropdown";
+import type { FilterOption } from "./MapFilterDropdown";
 import { icons } from "../lib/icons";
 
 const mapUrl = new URL("../../assets/icons/Map.png", import.meta.url).href;
@@ -9,23 +11,26 @@ const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", impor
 const avatar3 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
 const avatar4 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
 
-type PinColor  = "green" | "amber" | "red";
-type PinType   = "roadster" | "truck" | "ship" | "ebike";
-type PinStatus = "In transit" | "Delayed" | "Idle";
+type PinColor    = "green" | "amber" | "red";
+type PinType     = "roadster" | "truck" | "ship" | "ebike";
+type PinStatus   = "In transit" | "Delayed" | "Idle";
+type VehicleSub  = "sedan" | "heavy-truck" | "delivery-van" | "scooter" | "motorbike" | "ship";
 
 type VehiclePin = {
-  id: string;
-  type: PinType;
-  color: PinColor;
-  left: string;
-  top: string;
-  status: PinStatus;
-  driver: string;
-  avatar: string;
-  load: string;
-  lastCheckin: string;
-  fuel: string;
-  service: string;
+  id:             string;
+  type:           PinType;
+  vehicleSubtype: VehicleSub;
+  region:         string;
+  color:          PinColor;
+  left:           string;
+  top:            string;
+  status:         PinStatus;
+  driver:         string;
+  avatar:         string;
+  load:           string;
+  lastCheckin:    string;
+  fuel:           string;
+  service:        string;
 };
 
 const PIN_BG: Record<PinColor, string> = {
@@ -42,18 +47,18 @@ const PIN_ICON: Record<PinType, string> = {
 };
 
 const VEHICLE_PINS: VehiclePin[] = [
-  { id: "RDS-011", type: "roadster", color: "green",  left: "27.5%", top: "68.0%", status: "In transit", driver: "Amara Osei",     avatar: avatar1, load: "72%",  lastCheckin: "3 mins ago",  fuel: "91%", service: "In 5 days"  },
-  { id: "RDS-024", type: "roadster", color: "green",  left: "85.1%", top: "44.4%", status: "In transit", driver: "Fatima Bello",   avatar: avatar2, load: "89%",  lastCheckin: "8 mins ago",  fuel: "87%", service: "In 2 days"  },
-  { id: "TRK-055", type: "truck",    color: "green",  left: "55.3%", top: "30.0%", status: "In transit", driver: "Kofi Mensah",    avatar: avatar3, load: "65%",  lastCheckin: "1 min ago",   fuel: "78%", service: "Tomorrow"   },
-  { id: "TRK-032", type: "truck",    color: "green",  left: "40.6%", top: "89.9%", status: "In transit", driver: "Ngozi Adeyemi",  avatar: avatar4, load: "80%",  lastCheckin: "12 mins ago", fuel: "83%", service: "In 4 days"  },
-  { id: "TRK-018", type: "truck",    color: "amber",  left: "6.5%",  top: "76.7%", status: "Idle",        driver: "Emeka Diallo",   avatar: avatar1, load: "0%",   lastCheckin: "34 mins ago", fuel: "55%", service: "In 7 days"  },
-  { id: "TRK-041", type: "truck",    color: "red",    left: "34.6%", top: "25.9%", status: "Delayed",     driver: "Yemi Abubakar",  avatar: avatar2, load: "93%",  lastCheckin: "22 mins ago", fuel: "40%", service: "Overdue"    },
-  { id: "SHP-007", type: "ship",     color: "red",    left: "89.3%", top: "64.1%", status: "Delayed",     driver: "Taiwo Adebisi",  avatar: avatar3, load: "100%", lastCheckin: "45 mins ago", fuel: "62%", service: "In 3 days"  },
-  { id: "EBK-003", type: "ebike",    color: "amber",  left: "13.2%", top: "31.4%", status: "Idle",        driver: "Chisom Okafor",  avatar: avatar4, load: "20%",  lastCheckin: "18 mins ago", fuel: "—",   service: "In 10 days" },
-  { id: "EBK-009", type: "ebike",    color: "green",  left: "52.6%", top: "71.6%", status: "In transit", driver: "Bola Adewale",   avatar: avatar1, load: "58%",  lastCheckin: "5 mins ago",  fuel: "—",   service: "In 6 days"  },
-  { id: "EBK-014", type: "ebike",    color: "red",    left: "96.6%", top: "83.5%", status: "Delayed",     driver: "Segun Okonkwo",  avatar: avatar2, load: "45%",  lastCheckin: "60 mins ago", fuel: "—",   service: "In 1 day"   },
-  { id: "RDS-038", type: "roadster", color: "amber",  left: "42.1%", top: "49.9%", status: "Idle",        driver: "Adaeze Nwosu",   avatar: avatar3, load: "10%",  lastCheckin: "27 mins ago", fuel: "70%", service: "In 8 days"  },
-  { id: "RDS-052", type: "roadster", color: "red",    left: "66.2%", top: "75.5%", status: "Delayed",     driver: "Obinna Eze",     avatar: avatar4, load: "88%",  lastCheckin: "40 mins ago", fuel: "35%", service: "Overdue"    },
+  { id: "RDS-011", type: "roadster", vehicleSubtype: "sedan",         region: "Lagos",         color: "green", left: "27.5%", top: "68.0%", status: "In transit", driver: "Amara Osei",    avatar: avatar1, load: "72%",  lastCheckin: "3 mins ago",  fuel: "91%", service: "In 5 days"  },
+  { id: "RDS-024", type: "roadster", vehicleSubtype: "sedan",         region: "Abuja",         color: "green", left: "85.1%", top: "44.4%", status: "In transit", driver: "Fatima Bello",  avatar: avatar2, load: "89%",  lastCheckin: "8 mins ago",  fuel: "87%", service: "In 2 days"  },
+  { id: "TRK-055", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Kano",          color: "green", left: "55.3%", top: "30.0%", status: "In transit", driver: "Kofi Mensah",   avatar: avatar3, load: "65%",  lastCheckin: "1 min ago",   fuel: "78%", service: "Tomorrow"   },
+  { id: "TRK-032", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Port Harcourt", color: "green", left: "40.6%", top: "89.9%", status: "In transit", driver: "Ngozi Adeyemi", avatar: avatar4, load: "80%",  lastCheckin: "12 mins ago", fuel: "83%", service: "In 4 days"  },
+  { id: "TRK-018", type: "truck",    vehicleSubtype: "delivery-van",  region: "Lagos",         color: "amber", left: "6.5%",  top: "76.7%", status: "Idle",       driver: "Emeka Diallo",  avatar: avatar1, load: "0%",   lastCheckin: "34 mins ago", fuel: "55%", service: "In 7 days"  },
+  { id: "TRK-041", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Abuja",         color: "red",   left: "34.6%", top: "25.9%", status: "Delayed",    driver: "Yemi Abubakar", avatar: avatar2, load: "93%",  lastCheckin: "22 mins ago", fuel: "40%", service: "Overdue"    },
+  { id: "SHP-007", type: "ship",     vehicleSubtype: "ship",          region: "Lagos",         color: "red",   left: "89.3%", top: "64.1%", status: "Delayed",    driver: "Taiwo Adebisi", avatar: avatar3, load: "100%", lastCheckin: "45 mins ago", fuel: "62%", service: "In 3 days"  },
+  { id: "EBK-003", type: "ebike",    vehicleSubtype: "scooter",       region: "Ibadan",        color: "amber", left: "13.2%", top: "31.4%", status: "Idle",       driver: "Chisom Okafor", avatar: avatar4, load: "20%",  lastCheckin: "18 mins ago", fuel: "—",   service: "In 10 days" },
+  { id: "EBK-009", type: "ebike",    vehicleSubtype: "scooter",       region: "Lagos",         color: "green", left: "52.6%", top: "71.6%", status: "In transit", driver: "Bola Adewale",  avatar: avatar1, load: "58%",  lastCheckin: "5 mins ago",  fuel: "—",   service: "In 6 days"  },
+  { id: "EBK-014", type: "ebike",    vehicleSubtype: "motorbike",     region: "Port Harcourt", color: "red",   left: "96.6%", top: "83.5%", status: "Delayed",    driver: "Segun Okonkwo", avatar: avatar2, load: "45%",  lastCheckin: "60 mins ago", fuel: "—",   service: "In 1 day"   },
+  { id: "RDS-038", type: "roadster", vehicleSubtype: "sedan",         region: "Ibadan",        color: "amber", left: "42.1%", top: "49.9%", status: "Idle",       driver: "Adaeze Nwosu",  avatar: avatar3, load: "10%",  lastCheckin: "27 mins ago", fuel: "70%", service: "In 8 days"  },
+  { id: "RDS-052", type: "roadster", vehicleSubtype: "sedan",         region: "Lagos",         color: "red",   left: "66.2%", top: "75.5%", status: "Delayed",    driver: "Obinna Eze",    avatar: avatar4, load: "88%",  lastCheckin: "40 mins ago", fuel: "35%", service: "Overdue"    },
 ];
 
 const STATUS_BADGE: Record<PinStatus, string> = {
@@ -68,11 +73,71 @@ const LOAD_COLOR: Record<PinStatus, string> = {
   "Idle":       "var(--text-secondary)",
 };
 
-export function MapCard() {
-  const [activePin, setActivePin] = useState<VehiclePin | null>(null);
+// ── Dropdown option data ─────────────────────────────────────
 
-  // Flip tooltip above pin when pin is in the lower 55%+ of the map (room to show above)
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: "all",        label: "All" },
+  { value: "In transit", label: "In transit" },
+  { value: "Delayed",    label: "Delayed" },
+  { value: "Idle",       label: "Idle" },
+];
+
+function NigeriaFlag() {
+  return (
+    <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+      <rect width="5.33"  height="12" fill="#008751" />
+      <rect x="5.33"  width="5.34" height="12" fill="#fff" />
+      <rect x="10.67" width="5.33" height="12" fill="#008751" />
+    </svg>
+  );
+}
+
+const REGION_OPTIONS: FilterOption[] = [
+  { value: "all",           label: "All regions" },
+  { value: "Lagos",         label: "Lagos",         icon: <NigeriaFlag /> },
+  { value: "Abuja",         label: "Abuja",         icon: <NigeriaFlag /> },
+  { value: "Port Harcourt", label: "Port Harcourt", icon: <NigeriaFlag /> },
+  { value: "Kano",          label: "Kano",          icon: <NigeriaFlag /> },
+  { value: "Ibadan",        label: "Ibadan",        icon: <NigeriaFlag /> },
+  { value: "Kaduna",        label: "Kaduna",        icon: <NigeriaFlag /> },
+  { value: "Accra",         label: "Accra",         icon: <span className="mfd-flag-emoji">🇬🇭</span> },
+  { value: "Nairobi",       label: "Nairobi",       icon: <span className="mfd-flag-emoji">🇰🇪</span> },
+];
+
+const VEHICLE_OPTIONS: FilterOption[] = [
+  { value: "all",           label: "All" },
+  { value: "heavy-truck",   label: "Heavy truck",  icon: <img src={icons.truckLine}    width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+  { value: "delivery-van",  label: "Delivery van", icon: <img src={icons.truckLine}    width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+  { value: "scooter",       label: "Scooter",      icon: <img src={icons.eBike2Line}   width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+  { value: "motorbike",     label: "Motorbike",    icon: <img src={icons.eBike2Line}   width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+  { value: "sedan",         label: "Sedan car",    icon: <img src={icons.roadsterLine} width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+];
+
+// ── Component ────────────────────────────────────────────────
+
+export function MapCard() {
+  const [activePin,     setActivePin]     = useState<VehiclePin | null>(null);
+  const [openDropdown,  setOpenDropdown]  = useState<string | null>(null);
+  const [statusFilter,  setStatusFilter]  = useState("all");
+  const [regionFilter,  setRegionFilter]  = useState("all");
+  const [vehicleFilter, setVehicleFilter] = useState("all");
+  const [searchQuery,   setSearchQuery]   = useState("");
+
   const flipAbove = activePin ? parseFloat(activePin.top) > 50 : false;
+
+  const visiblePins = VEHICLE_PINS.filter(pin => {
+    if (statusFilter  !== "all" && pin.status          !== statusFilter)  return false;
+    if (regionFilter  !== "all" && pin.region           !== regionFilter)  return false;
+    if (vehicleFilter !== "all" && pin.vehicleSubtype   !== vehicleFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      if (!pin.id.toLowerCase().includes(q) && !pin.driver.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const open  = (id: string) => setOpenDropdown(id);
+  const close  = () => setOpenDropdown(null);
 
   return (
     <section className="card map-card">
@@ -83,33 +148,53 @@ export function MapCard() {
         <div className="map-header-overlay">
           <p className="map-title">Live fleet map</p>
           <div className="map-filters">
-            <button className="map-filter-btn" type="button">
-              <AppIcon name="filter3Line" size={14} />
-              <span>Status:</span>
-              <span className="map-filter-value">All</span>
-              <AppIcon name="arrowDownSLine" size={16} />
-            </button>
-            <button className="map-filter-btn" type="button">
-              <AppIcon name="locationLine" size={14} />
-              <span>Region:</span>
-              <span className="map-filter-value">All regions</span>
-              <AppIcon name="arrowDownSLine" size={16} />
-            </button>
-            <button className="map-filter-btn" type="button">
-              <AppIcon name="filter3Line" size={14} />
-              <span>Vehicle:</span>
-              <span className="map-filter-value">All</span>
-              <AppIcon name="arrowDownSLine" size={16} />
-            </button>
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.filter3Line} width={16} height={16} alt="" />}
+              label="Status:"
+              options={STATUS_OPTIONS}
+              value={statusFilter}
+              onChange={setStatusFilter}
+              isOpen={openDropdown === "status"}
+              onOpen={() => open("status")}
+              onClose={close}
+            />
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.locationLine} width={16} height={16} alt="" />}
+              label="Region:"
+              options={REGION_OPTIONS}
+              value={regionFilter}
+              onChange={setRegionFilter}
+              searchable
+              searchPlaceholder="Search regions..."
+              isOpen={openDropdown === "region"}
+              onOpen={() => open("region")}
+              onClose={close}
+            />
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.roadsterLine} width={16} height={16} alt="" />}
+              label="Vehicle:"
+              options={VEHICLE_OPTIONS}
+              value={vehicleFilter}
+              onChange={setVehicleFilter}
+              isOpen={openDropdown === "vehicle"}
+              onOpen={() => open("vehicle")}
+              onClose={close}
+            />
             <div className="map-search-input">
-              <AppIcon name="searchLine" size={16} />
-              <span>Search for fleets</span>
+              <img src={icons.searchLine} alt="" aria-hidden="true" width={16} height={16} className="map-search-icon" />
+              <input
+                type="text"
+                className="map-search-field"
+                placeholder="Search for fleets"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
             </div>
           </div>
         </div>
 
         {/* Vehicle pins */}
-        {VEHICLE_PINS.map((pin) => (
+        {visiblePins.map((pin) => (
           <div
             key={pin.id}
             className="vehicle-pin"
@@ -142,7 +227,7 @@ export function MapCard() {
         </button>
       </div>
 
-      {/* Tooltip — rendered OUTSIDE map-container so overflow:hidden doesn't clip it */}
+      {/* Tooltip — outside map-container so overflow:hidden doesn't clip it */}
       {activePin && (
         <div
           className={`map-popup ${flipAbove ? "map-popup--above" : "map-popup--below"}`}
@@ -150,11 +235,7 @@ export function MapCard() {
         >
           <div className="map-popup-header">
             <div className="map-popup-vehicle">
-              <img
-                src={PIN_ICON[activePin.type]}
-                alt=""
-                className="map-popup-vehicle-icon"
-              />
+              <img src={PIN_ICON[activePin.type]} alt="" className="map-popup-vehicle-icon" />
               <span>{activePin.id}</span>
             </div>
             <span className={`badge ${STATUS_BADGE[activePin.status]}`}>{activePin.status}</span>
