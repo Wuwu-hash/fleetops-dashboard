@@ -1491,7 +1491,7 @@ img {
   padding: 0 12px;
   background: #fff;
   border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 10px;
+  border-radius: 12px;
   margin-left: 4px; /* total 12px gap from the last dropdown (8px gap + 4px margin) */
   transition: border-color 150ms ease, background 150ms ease;
 }
