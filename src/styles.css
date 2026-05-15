@@ -1316,8 +1316,218 @@ img {
   box-shadow: 0 3px 3px rgba(148,148,148,0.1), 0 1px 10px rgba(148,148,148,0.09);
 }
 
-.map-filter-value {
+/* ── FilterDropdown ──────────────────────────────────────── */
+.fdd-root {
+  position: relative;
+  display: inline-flex;
+}
+
+.fdd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 500;
+  color: #000;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
+  font-family: inherit;
+}
+
+.fdd-trigger:hover {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.fdd-trigger--open {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.fdd-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.fdd-chevron {
+  opacity: 0.4;
+  flex-shrink: 0;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.fdd-chevron--open {
+  transform: rotate(180deg);
+  opacity: 0.6;
+}
+
+/* Panel — rendered in a portal, position: fixed */
+.fdd-panel {
+  position: fixed;
+  z-index: 9999;
+  min-width: 180px;
+  max-width: 240px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 8px;
+  animation: fdd-in 120ms ease;
+  overflow: hidden;
+}
+
+@keyframes fdd-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Search */
+.fdd-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.fdd-search-icon {
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.fdd-search {
+  flex: 1;
+  height: 34px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: #000;
+  font-family: inherit;
+  outline: none;
+}
+
+.fdd-search::placeholder {
+  color: rgba(0, 0, 0, 0.4);
+}
+
+/* Option list */
+.fdd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fdd-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #000;
+  cursor: pointer;
+  outline: none;
+  transition: background 100ms ease;
+}
+
+.fdd-option:hover,
+.fdd-option:focus-visible {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.fdd-option--selected {
+  background: rgba(255, 146, 86, 0.1);
+}
+
+.fdd-option--selected:hover,
+.fdd-option--selected:focus-visible {
+  background: rgba(255, 146, 86, 0.15);
+}
+
+.fdd-opt-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.fdd-opt-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fdd-checkmark {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.fdd-flag-emoji {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.fdd-empty {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.4);
+  text-align: center;
+  margin: 0;
+}
+
+/* Custom date range */
+.fdd-custom-range {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.fdd-date-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fdd-date-label {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.5);
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.fdd-date-input {
+  flex: 1;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #000;
+  background: #fafafa;
+  outline: none;
+  cursor: pointer;
+}
+
+.fdd-date-input:focus {
+  border-color: #ff9256;
+  box-shadow: 0 0 0 3px rgba(255, 146, 86, 0.1);
 }
 
 .map-search-input {
