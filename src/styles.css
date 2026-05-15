@@ -1503,7 +1503,8 @@ img {
 
 .map-search-input:focus-within {
   background: #fafafa;
-  border-color: rgba(0, 0, 0, 0.08);
+  border-color: #ff9256;
+  box-shadow: 0 0 0 3px rgba(255, 146, 86, 0.1);
 }
 
 .map-search-icon {
