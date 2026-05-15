@@ -18,8 +18,8 @@ const CLOSE_DURATION = 150;
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const COPY = {
-  vehicle:  { title: "Upload registration documents", subtitle: "We'll extract the details and you review before adding",          save: "Save all" },
-  shipment: { title: "Upload shipment manifest",       subtitle: "We'll extract the shipment details and you review before adding", save: "Create shipments" },
+  vehicle:  { title: "Review extracted vehicles",  subtitle: "Check the details below and edit anything that needs correction", save: "Save all" },
+  shipment: { title: "Review extracted shipments", subtitle: "Check the details below and edit anything that needs correction", save: "Create shipments" },
 };
 
 const VEHICLE_REQUIRED  = ["vehicleId", "vehicleType", "plateNumber", "capacity"] as const;

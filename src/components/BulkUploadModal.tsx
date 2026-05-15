@@ -21,15 +21,15 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not
 const COPY = {
   vehicle: {
     title: "Upload registration documents",
-    subtitle: "We'll extract the details and you review before adding",
+    subtitle: "We'll extract the details so you can review before adding",
     headline: "Drag and drop registration documents here",
     subtext: "PDF or photo · Multiple uploads allowed",
     accept: ".pdf,.png,.jpg,.jpeg",
   },
   shipment: {
-    title: "Upload shipment manifest",
-    subtitle: "We'll extract the shipment details and you review before adding",
-    headline: "Drag and drop your shipment manifest here",
+    title: "Upload shipment list",
+    subtitle: "We'll extract the shipment details so you can review before adding",
+    headline: "Drag and drop your shipment list here",
     subtext: "CSV, XLSX, or PDF · Multiple uploads allowed",
     accept: ".csv,.xlsx,.pdf,.png,.jpg,.jpeg",
   },
