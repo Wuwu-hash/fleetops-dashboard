@@ -7,6 +7,8 @@ import { NewShipmentModal } from "./NewShipmentModal";
 import { AddVehicleModal } from "./AddVehicleModal";
 import { BulkUploadModal } from "./BulkUploadModal";
 import type { BulkUploadMode } from "./BulkUploadModal";
+import { BulkReviewModal } from "./BulkReviewModal";
+import type { ReviewCard } from "../lib/reviewData";
 import { ExportReportModal } from "./ExportReportModal";
 import { Toast } from "./Toast";
 
@@ -29,6 +31,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   const [shipmentOpen,   setShipmentOpen]   = useState(false);
   const [vehicleOpen,    setVehicleOpen]    = useState(false);
   const [bulkUploadMode, setBulkUploadMode] = useState<BulkUploadMode | null>(null);
+  const [bulkReview,     setBulkReview]     = useState<{ mode: BulkUploadMode; cards: ReviewCard[] } | null>(null);
   const [exportOpen,     setExportOpen]     = useState(false);
   const [toast,          setToast]          = useState<string | null>(null);
 
@@ -88,6 +91,34 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
               else setVehicleOpen(true);
             }}
             onClose={() => setBulkUploadMode(null)}
+            onReviewReady={(cards) => {
+              const mode = bulkUploadMode;
+              setBulkUploadMode(null);
+              setBulkReview({ mode, cards });
+            }}
+          />
+        )}
+
+        {bulkReview && (
+          <BulkReviewModal
+            mode={bulkReview.mode}
+            initialCards={bulkReview.cards}
+            preservedCount={0}
+            onBack={() => {
+              const mode = bulkReview.mode;
+              setBulkReview(null);
+              if (mode === "shipment") setShipmentOpen(true);
+              else setVehicleOpen(true);
+            }}
+            onClose={() => setBulkReview(null)}
+            onSaved={(count) => {
+              const mode = bulkReview.mode;
+              setBulkReview(null);
+              const msg = mode === "vehicle"
+                ? `${count} vehicle${count !== 1 ? "s" : ""} added to fleet`
+                : `${count} shipment${count !== 1 ? "s" : ""} created`;
+              showToast(msg);
+            }}
           />
         )}
 

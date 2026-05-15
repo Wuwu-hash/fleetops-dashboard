@@ -2,13 +2,17 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import closeIcon from "../../assets/icons/close-regular.svg";
 import { icons } from "../lib/icons";
 import { Spinner } from "./Spinner";
+import { generateReviewCards } from "../lib/reviewData";
+import type { ReviewCard } from "../lib/reviewData";
 
-export type BulkUploadMode = "vehicle" | "shipment";
+export type { BulkUploadMode } from "../lib/reviewData";
+export type { ReviewCard } from "../lib/reviewData";
 
 type Props = {
-  mode: BulkUploadMode;
+  mode: import("../lib/reviewData").BulkUploadMode;
   onBack: () => void;
   onClose: () => void;
+  onReviewReady: (cards: ReviewCard[]) => void;
 };
 
 const CLOSE_DURATION = 150;
@@ -66,7 +70,7 @@ function FileIcon() {
   return <img src={icons.pdfFilled} alt="" aria-hidden="true" width={16} height={16} />;
 }
 
-export function BulkUploadModal({ mode, onBack, onClose }: Props) {
+export function BulkUploadModal({ mode, onBack, onClose, onReviewReady }: Props) {
   const dialogRef   = useRef<HTMLDivElement>(null);
   const fileRef     = useRef<HTMLInputElement>(null);
   const rafRef      = useRef<number>(0);
@@ -129,15 +133,15 @@ export function BulkUploadModal({ mode, onBack, onClose }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filesLen]);
 
-  // All files done → stop loop and transition to review
+  // All files done → stop loop, generate review cards, transition
   useEffect(() => {
     if (files.length === 0 || !files.every(f => f.progress >= 100)) return;
     cancelAnimationFrame(rafRef.current);
     const t = setTimeout(() => {
-      // TODO: transition to review state (node 313:1517)
-      console.log("All files extracted — ready for review");
+      onReviewReady(generateReviewCards(files, mode));
     }, 500);
     return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files]);
 
   const addFiles = useCallback((incoming: FileList | null) => {

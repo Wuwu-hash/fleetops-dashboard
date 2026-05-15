@@ -2204,7 +2204,7 @@ a:focus-visible {
 
 .bu-dialog {
   width: 700px;
-  max-height: min(600px, 90vh);
+  max-height: min(805px, 90vh);
   gap: 0;
   padding-bottom: 0;
   overflow: hidden;
@@ -2433,7 +2433,6 @@ a:focus-visible {
   height: 100%;
   background: #ff9256;
   border-radius: 2px;
-  transition: width 100ms ease-out;
 }
 
 .bu-file-pct {
@@ -2443,6 +2442,170 @@ a:focus-visible {
   color: rgba(0, 0, 0, 0.4);
   min-width: 28px;
   text-align: right;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Bulk Review Modal
+   ══════════════════════════════════════════════════════════ */
+
+.bu-review-dialog {
+  max-height: min(80vh, 840px);
+}
+
+.bu-body--review {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Topbar: count + add more */
+.bu-review-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.bu-review-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.55);
+  flex: 1;
+}
+
+.bu-review-addmore {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ff9256;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 120ms ease;
+}
+
+.bu-review-addmore:hover {
+  background: rgba(255, 146, 86, 0.08);
+}
+
+/* Document card list */
+.bu-doc-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Single document card */
+.bu-doc-card {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Card header */
+.bu-doc-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #fafafa;
+}
+
+.bu-doc-file-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bu-doc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bu-doc-filename {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.bu-doc-subtitle {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.4);
+  margin: 0;
+}
+
+/* Status pills */
+.bu-status-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+
+.bu-status-pill--ready {
+  background: rgba(22, 167, 97, 0.1);
+  color: #16a761;
+}
+
+.bu-status-pill--needs-review {
+  background: rgba(255, 146, 86, 0.12);
+  color: #d96f2a;
+}
+
+/* Remove button */
+.bu-doc-remove {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.bu-doc-remove:hover {
+  background: #fee2e2;
+  border-color: rgba(229, 72, 77, 0.2);
+}
+
+/* Form fields grid inside card */
+.bu-doc-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  padding: 16px;
+}
+
+/* Low-confidence field highlight */
+.ns-input--low-confidence {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.04);
+}
+
+.ns-input--low-confidence:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
 }
 
 /* ══════════════════════════════════════════════════════════
