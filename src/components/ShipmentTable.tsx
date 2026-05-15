@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { shipments } from "../data/dashboard";
 import { AppIcon } from "./AppIcon";
 import { DataCard } from "./DataCard";
 import { StatusBadge } from "./StatusBadge";
+import { useToast } from "./DashboardShell";
 import type { IconName } from "../lib/icons";
 
 const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
@@ -31,6 +32,16 @@ type Tab = (typeof TABS)[number];
 
 export function ShipmentTable() {
   const [activeTab, setActiveTab] = useState<Tab>("All");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const showToast = useToast();
+
+  const copyId = useCallback((id: string) => {
+    navigator.clipboard.writeText(id).then(() => {
+      setCopiedId(id);
+      showToast(`Copied ${id}`);
+      setTimeout(() => setCopiedId(prev => prev === id ? null : prev), 1500);
+    });
+  }, [showToast]);
 
   return (
     <DataCard
@@ -81,7 +92,18 @@ export function ShipmentTable() {
                 <td>
                   <div className="order-id-cell">
                     <span className="table-strong">{s.id}</span>
-                    <AppIcon name="fileCopyLine" size={12} className="copy-icon" />
+                    <button
+                      type="button"
+                      className="copy-btn"
+                      aria-label={`Copy ${s.id}`}
+                      onClick={() => copyId(s.id)}
+                    >
+                      <AppIcon
+                        name={copiedId === s.id ? "copy2Filled" : "fileCopyLine"}
+                        size={12}
+                        className={`copy-icon${copiedId === s.id ? " copy-icon--copied" : ""}`}
+                      />
+                    </button>
                   </div>
                 </td>
                 <td>

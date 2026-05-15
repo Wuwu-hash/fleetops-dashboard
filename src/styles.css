@@ -857,8 +857,33 @@ img {
   gap: 4px;
 }
 
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 120ms ease;
+}
+
+.copy-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
 .copy-icon {
   opacity: 0.4;
+  transition: opacity 120ms ease;
+}
+
+.copy-btn:hover .copy-icon {
+  opacity: 0.7;
+}
+
+.copy-icon--copied {
+  opacity: 1;
 }
 
 .vehicle-cell,

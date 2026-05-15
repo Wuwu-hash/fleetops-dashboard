@@ -42,6 +42,7 @@ export const icons = {
   fullscreenLine: icon("fullscreen-line.svg"),
   ship2Line: icon("ship-2-line.svg"),
   fileCopyLine: icon("file-copy-line.svg"),
+  copy2Filled: icon("copy_2_filled.svg"),
   filter3Line: icon("filter-3-line.svg"),
   locationLine: icon("location_line.svg"),
   roadsterLine: icon("roadster-line.svg"),
