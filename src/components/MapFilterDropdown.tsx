@@ -133,8 +133,8 @@ export function MapFilterDropdown({
           src={icons.arrowDownSLine}
           alt=""
           aria-hidden="true"
-          width={14}
-          height={14}
+          width={16}
+          height={16}
           className={`mfd-chevron${isOpen ? " mfd-chevron--open" : ""}`}
         />
       </button>

@@ -1347,14 +1347,12 @@ img {
 }
 
 .mfd-chevron {
-  opacity: 0.4;
   flex-shrink: 0;
-  transition: transform 150ms ease, opacity 150ms ease;
+  transition: transform 150ms ease;
 }
 
 .mfd-chevron--open {
   transform: rotate(180deg);
-  opacity: 0.6;
 }
 
 /* Panel */
