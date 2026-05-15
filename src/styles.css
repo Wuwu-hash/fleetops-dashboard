@@ -1956,8 +1956,7 @@ a:focus-visible {
   height: 40px;
   width: 100%;
   background: #fafafa;
-  /* 1.5px border reserved at all times — only color changes, never width */
-  border: 1.5px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 10px;
   padding: 0 14px;
   font-size: 13px;
