@@ -131,7 +131,11 @@ export function MapCard() {
     if (vehicleFilter !== "all" && pin.vehicleSubtype   !== vehicleFilter) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      if (!pin.id.toLowerCase().includes(q) && !pin.driver.toLowerCase().includes(q)) return false;
+      if (
+        !pin.id.toLowerCase().includes(q) &&
+        !pin.driver.toLowerCase().includes(q) &&
+        !pin.region.toLowerCase().includes(q)
+      ) return false;
     }
     return true;
   });
