@@ -3,6 +3,8 @@ import { shipments } from "../data/dashboard";
 import { AppIcon } from "./AppIcon";
 import { DataCard } from "./DataCard";
 import { StatusBadge } from "./StatusBadge";
+import { ShipmentDateDropdown } from "./ShipmentDateDropdown";
+import type { DateFilterValue } from "./ShipmentDateDropdown";
 import { useToast } from "./DashboardShell";
 import type { IconName } from "../lib/icons";
 
@@ -30,9 +32,18 @@ function vehicleIcon(type: "roadster" | "truck" | "ebike"): IconName {
 const TABS = ["All", "Pending", "Completed", "Cancelled"] as const;
 type Tab = (typeof TABS)[number];
 
+function filterByDate(rows: typeof shipments, date: DateFilterValue): typeof shipments {
+  if (date === "today")     return rows.filter(s => s.eta.startsWith("Today"));
+  if (date === "yesterday") return [];
+  return rows;
+}
+
 export function ShipmentTable() {
-  const [activeTab, setActiveTab] = useState<Tab>("All");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [activeTab,   setActiveTab]   = useState<Tab>("All");
+  const [dateFilter,  setDateFilter]  = useState<DateFilterValue>("today");
+  const [customFrom,  setCustomFrom]  = useState("");
+  const [customTo,    setCustomTo]    = useState("");
+  const [copiedId,    setCopiedId]    = useState<string | null>(null);
   const showToast = useToast();
 
   const copyId = useCallback((id: string) => {
@@ -63,11 +74,13 @@ export function ShipmentTable() {
               </button>
             ))}
           </div>
-          <button className="button button-secondary shipment-filter-btn" type="button">
-            <AppIcon name="calendarEventLine" size={14} />
-            <span>Today</span>
-            <AppIcon name="arrowDownSLine" size={14} />
-          </button>
+          <ShipmentDateDropdown
+            value={dateFilter}
+            onChange={setDateFilter}
+            customFrom={customFrom}
+            customTo={customTo}
+            onCustomChange={(from, to) => { setCustomFrom(from); setCustomTo(to); }}
+          />
           <button className="button button-secondary shipment-filter-btn" type="button">
             <span>View all</span>
           </button>
@@ -87,7 +100,7 @@ export function ShipmentTable() {
             </tr>
           </thead>
           <tbody>
-            {shipments.map((s) => (
+            {filterByDate(shipments, dateFilter).map((s) => (
               <tr key={s.id}>
                 <td>
                   <div className="order-id-cell">

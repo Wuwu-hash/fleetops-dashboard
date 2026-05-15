@@ -1744,6 +1744,155 @@ img {
   cursor: pointer;
 }
 
+/* ── Shipment date dropdown (sdd-*) ─────────────────────────── */
+
+.sdd-root {
+  display: inline-flex;
+}
+
+.sdd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.sdd-trigger:hover,
+.sdd-trigger--open {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.sdd-cal-icon {
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.sdd-trigger-value {
+  font-weight: 500;
+  color: #000;
+}
+
+.sdd-chevron {
+  opacity: 0.4;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.sdd-chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Panel — portal, right-aligned */
+.sdd-panel {
+  position: fixed;
+  z-index: 9999;
+  min-width: 160px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 8px;
+  animation: sdd-in 120ms ease;
+}
+
+@keyframes sdd-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Option list */
+.sdd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sdd-option {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #000;
+  cursor: pointer;
+  outline: none;
+  transition: background 100ms ease;
+  user-select: none;
+}
+
+.sdd-option:hover,
+.sdd-option:focus-visible {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.sdd-option--selected {
+  background: rgba(255, 146, 86, 0.12);
+}
+
+.sdd-option--selected:hover,
+.sdd-option--selected:focus-visible {
+  background: rgba(255, 146, 86, 0.16);
+}
+
+.sdd-opt-label {
+  flex: 1;
+}
+
+.sdd-checkmark {
+  flex-shrink: 0;
+}
+
+/* Custom date range */
+.sdd-date-range {
+  display: flex;
+  gap: 8px;
+  padding: 12px 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  margin-top: 4px;
+}
+
+.sdd-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.sdd-date-label {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+  font-weight: 400;
+}
+
+.sdd-date-input {
+  width: 100%;
+  padding: 6px 10px;
+  background: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #000;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sdd-date-input:focus {
+  border-color: #ff9256;
+  box-shadow: 0 0 0 3px rgba(255, 146, 86, 0.1);
+}
+
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid rgba(246, 98, 17, 0.5);
