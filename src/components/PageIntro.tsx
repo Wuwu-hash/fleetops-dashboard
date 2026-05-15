@@ -1,9 +1,10 @@
 import { AppIcon } from "./AppIcon";
-import { useAddNew, useExportReport } from "./DashboardShell";
+import { useAddNew, useCustomize, useExportReport } from "./DashboardShell";
 
 export function PageIntro() {
-  const openAddNew      = useAddNew();
+  const openAddNew       = useAddNew();
   const openExportReport = useExportReport();
+  const openCustomize    = useCustomize();
 
   return (
     <section className="page-intro">
@@ -22,7 +23,7 @@ export function PageIntro() {
       </div>
 
       <div className="page-intro-actions">
-        <button className="button button-secondary" type="button">
+        <button className="button button-secondary" type="button" onClick={openCustomize}>
           <AppIcon name="settings7Line" size={14} />
           <span>Customise</span>
         </button>

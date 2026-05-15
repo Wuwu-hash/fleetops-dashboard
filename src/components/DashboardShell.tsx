@@ -10,15 +10,18 @@ import type { BulkUploadMode } from "./BulkUploadModal";
 import { BulkReviewModal } from "./BulkReviewModal";
 import type { ReviewCard } from "../lib/reviewData";
 import { ExportReportModal } from "./ExportReportModal";
+import { CustomizeModal } from "./CustomizeModal";
 import { Toast } from "./Toast";
 
 export const AddNewContext    = createContext<() => void>(() => {});
 export const ExportContext    = createContext<() => void>(() => {});
+export const CustomizeContext = createContext<() => void>(() => {});
 export const ToastContext     = createContext<(msg: string) => void>(() => {});
 
-export const useAddNew       = () => useContext(AddNewContext);
-export const useExportReport = () => useContext(ExportContext);
-export const useToast        = () => useContext(ToastContext);
+export const useAddNew        = () => useContext(AddNewContext);
+export const useExportReport  = () => useContext(ExportContext);
+export const useCustomize     = () => useContext(CustomizeContext);
+export const useToast         = () => useContext(ToastContext);
 
 type DashboardShellProps = {
   currentPage: string;
@@ -33,6 +36,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   const [bulkUploadMode, setBulkUploadMode] = useState<BulkUploadMode | null>(null);
   const [bulkReview,     setBulkReview]     = useState<{ mode: BulkUploadMode; cards: ReviewCard[] } | null>(null);
   const [exportOpen,     setExportOpen]     = useState(false);
+  const [customizeOpen,  setCustomizeOpen]  = useState(false);
   const [toast,          setToast]          = useState<string | null>(null);
 
   // Replace any in-flight toast immediately
@@ -45,6 +49,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   return (
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
+    <CustomizeContext.Provider value={() => setCustomizeOpen(true)}>
     <ToastContext.Provider value={showToast}>
       <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
         <Sidebar
@@ -129,6 +134,13 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
           />
         )}
 
+        {customizeOpen && (
+          <CustomizeModal
+            onClose={() => setCustomizeOpen(false)}
+            onSaved={() => showToast("Dashboard updated")}
+          />
+        )}
+
         {toast && (
           <Toast
             key={toast}
@@ -138,6 +150,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
         )}
       </div>
     </ToastContext.Provider>
+    </CustomizeContext.Provider>
     </ExportContext.Provider>
     </AddNewContext.Provider>
   );
