@@ -48,6 +48,11 @@ export const icons = {
   truckLine: icon("truck-line.svg"),
   commandFill: icon("more-2-fill.svg"),
   download2Fill: icon("download-2-fill.svg"),
+  gradientIcon: icon("gradient icon.svg"),
+  bulkUploadIcon: icon("bulk upload icon.svg"),
+  upload3Filled: icon("upload_3_filled.svg"),
+  pdfFilled: icon("pdf_filled.svg"),
+  pic2Filled: icon("pic_2_filled.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;

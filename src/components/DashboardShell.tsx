@@ -1,15 +1,22 @@
-import { useState, createContext, useContext } from "react";
+import { useState, createContext, useContext, useCallback } from "react";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { AddNewModal } from "./AddNewModal";
+import { NewShipmentModal } from "./NewShipmentModal";
+import { AddVehicleModal } from "./AddVehicleModal";
+import { BulkUploadModal } from "./BulkUploadModal";
+import type { BulkUploadMode } from "./BulkUploadModal";
 import { ExportReportModal } from "./ExportReportModal";
 import { Toast } from "./Toast";
 
 export const AddNewContext    = createContext<() => void>(() => {});
 export const ExportContext    = createContext<() => void>(() => {});
-export const useAddNew        = () => useContext(AddNewContext);
-export const useExportReport  = () => useContext(ExportContext);
+export const ToastContext     = createContext<(msg: string) => void>(() => {});
+
+export const useAddNew       = () => useContext(AddNewContext);
+export const useExportReport = () => useContext(ExportContext);
+export const useToast        = () => useContext(ToastContext);
 
 type DashboardShellProps = {
   currentPage: string;
@@ -17,14 +24,25 @@ type DashboardShellProps = {
 };
 
 export function DashboardShell({ currentPage, children }: DashboardShellProps) {
-  const [collapsed,    setCollapsed]    = useState(false);
-  const [addNewOpen,   setAddNewOpen]   = useState(false);
-  const [exportOpen,   setExportOpen]   = useState(false);
-  const [toast,        setToast]        = useState<string | null>(null);
+  const [collapsed,      setCollapsed]      = useState(false);
+  const [addNewOpen,     setAddNewOpen]     = useState(false);
+  const [shipmentOpen,   setShipmentOpen]   = useState(false);
+  const [vehicleOpen,    setVehicleOpen]    = useState(false);
+  const [bulkUploadMode, setBulkUploadMode] = useState<BulkUploadMode | null>(null);
+  const [exportOpen,     setExportOpen]     = useState(false);
+  const [toast,          setToast]          = useState<string | null>(null);
+
+  // Replace any in-flight toast immediately
+  const showToast = useCallback((msg: string) => {
+    setToast(null);
+    // micro-tick so the old Toast unmounts before the new one mounts
+    setTimeout(() => setToast(msg), 0);
+  }, []);
 
   return (
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
+    <ToastContext.Provider value={showToast}>
       <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
         <Sidebar
           currentPage={currentPage}
@@ -37,23 +55,58 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
         </div>
 
         {addNewOpen && (
-          <AddNewModal onClose={() => setAddNewOpen(false)} />
+          <AddNewModal
+            onClose={() => setAddNewOpen(false)}
+            onCreateShipment={() => setShipmentOpen(true)}
+            onAddVehicle={() => setVehicleOpen(true)}
+          />
+        )}
+
+        {shipmentOpen && (
+          <NewShipmentModal
+            onClose={() => setShipmentOpen(false)}
+            onCreated={() => showToast("Shipment created")}
+            onBulkUpload={() => { setShipmentOpen(false); setBulkUploadMode("shipment"); }}
+          />
+        )}
+
+        {vehicleOpen && (
+          <AddVehicleModal
+            onClose={() => setVehicleOpen(false)}
+            onCreated={() => showToast("Vehicle added to fleet")}
+            onBulkUpload={() => { setVehicleOpen(false); setBulkUploadMode("vehicle"); }}
+          />
+        )}
+
+        {bulkUploadMode && (
+          <BulkUploadModal
+            mode={bulkUploadMode}
+            onBack={() => {
+              const returning = bulkUploadMode;
+              setBulkUploadMode(null);
+              if (returning === "shipment") setShipmentOpen(true);
+              else setVehicleOpen(true);
+            }}
+            onClose={() => setBulkUploadMode(null)}
+          />
         )}
 
         {exportOpen && (
           <ExportReportModal
             onClose={() => setExportOpen(false)}
-            onExport={() => setToast("Export ready — your file is downloading")}
+            onExport={() => showToast("Export ready — your file is downloading")}
           />
         )}
 
         {toast && (
           <Toast
+            key={toast}
             message={toast}
             onDone={() => setToast(null)}
           />
         )}
       </div>
+    </ToastContext.Provider>
     </ExportContext.Provider>
     </AddNewContext.Provider>
   );

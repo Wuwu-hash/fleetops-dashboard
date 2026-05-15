@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { icons } from "../lib/icons";
 import closeIcon from "../../assets/icons/close-regular.svg";
+import { Spinner } from "./Spinner";
 
 type Format = "PDF" | "CSV" | "XLSX";
 type DateRangeOpt = "Today" | "This week" | "This month" | "This quarter" | "Custom";
@@ -35,6 +36,7 @@ type Props = {
 export function ExportReportModal({ onClose, onExport }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // ── No defaults on open ────────────────────────────────
   const [format,      setFormat]      = useState<Format | null>(null);
@@ -56,9 +58,13 @@ export function ExportReportModal({ onClose, onExport }: Props) {
   }, [closing, onClose]);
 
   const handleExport = () => {
-    if (exportDisabled) return;
-    onExport();
-    dismiss();
+    if (exportDisabled || submitting) return;
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      onExport();
+      dismiss();
+    }, 1200);
   };
 
   useEffect(() => {
@@ -226,20 +232,23 @@ export function ExportReportModal({ onClose, onExport }: Props) {
             </button>
             <button
               type="button"
-              className="export-btn export-btn--export"
+              className={`export-btn export-btn--export${submitting ? " ns-btn--loading" : ""}`}
               onClick={handleExport}
-              disabled={exportDisabled}
-              aria-disabled={exportDisabled}
+              disabled={exportDisabled || submitting}
+              aria-disabled={exportDisabled || submitting}
             >
-              <img
-                src={icons.download2Fill}
-                alt=""
-                aria-hidden="true"
-                width={14}
-                height={14}
-                style={{ filter: "brightness(0) invert(1)" }}
-              />
+              {!exportDisabled && !submitting && (
+                <img
+                  src={icons.download2Fill}
+                  alt=""
+                  aria-hidden="true"
+                  width={14}
+                  height={14}
+                  style={{ filter: "brightness(0) invert(1)" }}
+                />
+              )}
               Export
+              {submitting && <Spinner />}
             </button>
           </div>
         </div>

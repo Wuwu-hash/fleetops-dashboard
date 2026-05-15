@@ -6,12 +6,14 @@ import truckIcon from "../../assets/icons/truck-filled-white.svg";
 
 type Props = {
   onClose: () => void;
+  onCreateShipment: () => void;
+  onAddVehicle: () => void;
 };
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_DURATION = 150;
 
-export function AddNewModal({ onClose }: Props) {
+export function AddNewModal({ onClose, onCreateShipment, onAddVehicle }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
 
@@ -73,17 +75,17 @@ export function AddNewModal({ onClose }: Props) {
         </div>
 
         <div className="modal-cards">
-          <button className="add-new-card" type="button" onClick={dismiss} aria-label="Create new shipment">
+          <button className="add-new-card" type="button" onClick={() => { setClosing(true); setTimeout(() => { onClose(); onCreateShipment(); }, CLOSE_DURATION); }} aria-label="Create new shipment">
             <div className="add-new-card-icon-bubble">
               <img src={boxIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>
             <div className="add-new-card-body">
               <p className="add-new-card-title">Shipment</p>
-              <p className="add-new-card-desc">Create a new delivery with origin, destination, and cargo details</p>
+              <p className="add-new-card-desc">Create a delivery with route and cargo details</p>
             </div>
           </button>
 
-          <button className="add-new-card" type="button" onClick={dismiss} aria-label="Register new vehicle">
+          <button className="add-new-card" type="button" onClick={() => { setClosing(true); setTimeout(() => { onClose(); onAddVehicle(); }, CLOSE_DURATION); }} aria-label="Register new vehicle">
             <div className="add-new-card-icon-bubble">
               <img src={truckIcon} alt="" aria-hidden="true" className="add-new-card-icon-img" />
             </div>

@@ -1,27 +1,70 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import closeIcon from "../../assets/icons/close-regular.svg";
+
+export type ToastVariant = "success";
 
 type Props = {
   message: string;
   onDone: () => void;
+  variant?: ToastVariant;
   duration?: number;
 };
 
-export function Toast({ message, onDone, duration = 3000 }: Props) {
-  const [visible, setVisible] = useState(true);
+const reducedMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function Toast({ message, onDone, variant = "success", duration = 4000 }: Props) {
+  const effectiveDuration = reducedMotion ? 7000 : duration;
+  const [exiting, setExiting] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const exitRef  = useRef<ReturnType<typeof setTimeout>>();
+
+  const leave = useCallback(() => {
+    clearTimeout(timerRef.current);
+    setExiting(true);
+    exitRef.current = setTimeout(onDone, 220);
+  }, [onDone]);
+
+  const startTimer = useCallback(() => {
+    timerRef.current = setTimeout(leave, effectiveDuration);
+  }, [leave, effectiveDuration]);
+
+  const pauseTimer = () => clearTimeout(timerRef.current);
+  const resumeTimer = () => startTimer();
 
   useEffect(() => {
-    const hide = setTimeout(() => setVisible(false), duration - 300);
-    const done = setTimeout(onDone, duration);
-    return () => { clearTimeout(hide); clearTimeout(done); };
-  }, [duration, onDone]);
+    startTimer();
+    return () => {
+      clearTimeout(timerRef.current);
+      clearTimeout(exitRef.current);
+    };
+  }, [startTimer]);
 
   return (
-    <div className={`toast${visible ? " toast--visible" : " toast--hidden"}`} role="status" aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="8" r="7" fill="#22c55e" />
-        <path d="M5 8.5L7 10.5L11 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <div
+      className={`toast${exiting ? " toast--exit" : ""}`}
+      role="status"
+      aria-live="polite"
+      onMouseEnter={pauseTimer}
+      onMouseLeave={resumeTimer}
+    >
+      {/* Success icon */}
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="toast-icon">
+        <circle cx="9" cy="9" r="9" fill="#2EA043" />
+        <path d="M5.5 9.5L7.5 11.5L12.5 6.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {message}
+
+      <span className="toast-message">{message}</span>
+
+      <button
+        type="button"
+        className="toast-close"
+        onClick={leave}
+        aria-label="Dismiss notification"
+      >
+        <img src={closeIcon} alt="" aria-hidden="true" width={14} height={14} />
+      </button>
     </div>
   );
 }
