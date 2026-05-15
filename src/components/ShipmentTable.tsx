@@ -34,9 +34,16 @@ type Tab = (typeof TABS)[number];
 
 function filterByDate(rows: typeof shipments, date: DateFilterValue): typeof shipments {
   if (date === "today")     return rows.filter(s => s.eta.startsWith("Today"));
-  if (date === "yesterday") return [];
+  if (date === "yesterday") return rows.filter(s => s.eta.startsWith("Yesterday"));
   return rows;
 }
+
+const TAB_STATUSES: Record<string, string[]> = {
+  "All":       [],
+  "Pending":   ["In transit", "Delayed", "Idle", "Upcoming"],
+  "Completed": ["Delivered"],
+  "Cancelled": ["Cancelled"],
+};
 
 export function ShipmentTable() {
   const [activeTab,   setActiveTab]   = useState<Tab>("All");
@@ -100,7 +107,9 @@ export function ShipmentTable() {
             </tr>
           </thead>
           <tbody>
-            {filterByDate(shipments, dateFilter).map((s) => (
+            {filterByDate(shipments, dateFilter)
+              .filter(s => TAB_STATUSES[activeTab].length === 0 || TAB_STATUSES[activeTab].includes(s.status))
+              .map((s) => (
               <tr key={s.id}>
                 <td>
                   <div className="order-id-cell">

@@ -35,7 +35,7 @@ export type ShipmentRow = {
   driver: string;
   route: [string, string];
   eta: string;
-  status: "In transit" | "Delayed" | "Idle" | "Upcoming" | "Delivered";
+  status: "In transit" | "Delayed" | "Idle" | "Upcoming" | "Delivered" | "Cancelled";
 };
 
 export type ActiveDriver = {
@@ -169,11 +169,19 @@ export const maintenanceItems: MaintenanceItem[] = [
 ];
 
 export const shipments: ShipmentRow[] = [
-  { id: "#NDI-9318", vehicle: "CAR-041", vehicleType: "roadster", driver: "Ngozi Eze",      route: ["Oshodi", "Ikeja"],          eta: "Today, 10:15am", status: "In transit" },
-  { id: "#NDI-9319", vehicle: "VAN-007", vehicleType: "truck",    driver: "Emeka Okeke",    route: ["Ikorodu", "VI"],            eta: "Today, 11:30am", status: "In transit" },
-  { id: "#NDI-9320", vehicle: "TRK-055", vehicleType: "truck",    driver: "Fatima Bello",   route: ["Yaba", "Surulere"],         eta: "Today, 01:00pm", status: "Delayed"    },
-  { id: "#NDI-9321", vehicle: "SCT-014", vehicleType: "ebike",    driver: "Segun Adebayo",  route: ["Tin Can", "Ajah"],          eta: "Today, 12:45pm", status: "Idle"       },
-  { id: "#NDI-9322", vehicle: "TRK-017", vehicleType: "truck",    driver: "Aisha Musa",     route: ["Apapa", "Lekki"],           eta: "Today, 03:20pm", status: "Delivered"  },
-  { id: "#NDI-9323", vehicle: "TRK-029", vehicleType: "truck",    driver: "Chidi Okoro",    route: ["Kano", "Zaria"],            eta: "09 Mar, 2026",   status: "Upcoming"   },
-  { id: "#NDI-9324", vehicle: "VAN-012", vehicleType: "truck",    driver: "Adaeze Nnamdi",  route: ["PH", "Aba"],               eta: "10 Mar, 2026",   status: "Upcoming"   },
+  // Today
+  { id: "#NDI-9318", vehicle: "CAR-041", vehicleType: "roadster", driver: "Ngozi Eze",      route: ["Oshodi", "Ikeja"],      eta: "Today, 10:15am",     status: "In transit" },
+  { id: "#NDI-9319", vehicle: "VAN-007", vehicleType: "truck",    driver: "Emeka Okeke",    route: ["Ikorodu", "VI"],        eta: "Today, 11:30am",     status: "In transit" },
+  { id: "#NDI-9320", vehicle: "TRK-055", vehicleType: "truck",    driver: "Fatima Bello",   route: ["Yaba", "Surulere"],     eta: "Today, 01:00pm",     status: "Delayed"    },
+  { id: "#NDI-9321", vehicle: "SCT-014", vehicleType: "ebike",    driver: "Segun Adebayo",  route: ["Tin Can", "Ajah"],      eta: "Today, 12:45pm",     status: "Idle"       },
+  { id: "#NDI-9322", vehicle: "TRK-017", vehicleType: "truck",    driver: "Aisha Musa",     route: ["Apapa", "Lekki"],       eta: "Today, 03:20pm",     status: "Delivered"  },
+  { id: "#NDI-9325", vehicle: "SCT-021", vehicleType: "ebike",    driver: "Bola Adewale",   route: ["Mushin", "Ojota"],      eta: "Today, 02:10pm",     status: "Cancelled"  },
+  // Yesterday
+  { id: "#NDI-9310", vehicle: "TRK-044", vehicleType: "truck",    driver: "Kofi Mensah",    route: ["Ikeja", "Festac"],      eta: "Yesterday, 09:30am", status: "Delivered"  },
+  { id: "#NDI-9311", vehicle: "VAN-003", vehicleType: "truck",    driver: "Amara Osei",     route: ["Gbagada", "VI"],        eta: "Yesterday, 11:00am", status: "Delivered"  },
+  { id: "#NDI-9312", vehicle: "CAR-018", vehicleType: "roadster", driver: "Taiwo Adebisi",  route: ["Maryland", "Lekki"],    eta: "Yesterday, 02:45pm", status: "Cancelled"  },
+  { id: "#NDI-9313", vehicle: "TRK-031", vehicleType: "truck",    driver: "Obinna Eze",     route: ["Apapa", "Surulere"],    eta: "Yesterday, 04:00pm", status: "Delayed"    },
+  // Upcoming
+  { id: "#NDI-9323", vehicle: "TRK-029", vehicleType: "truck",    driver: "Chidi Okoro",    route: ["Kano", "Zaria"],        eta: "09 Mar, 2026",       status: "Upcoming"   },
+  { id: "#NDI-9324", vehicle: "VAN-012", vehicleType: "truck",    driver: "Adaeze Nnamdi",  route: ["PH", "Aba"],            eta: "10 Mar, 2026",       status: "Upcoming"   },
 ];
