@@ -444,7 +444,7 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
             disabled={isDisabled}
           >
             {submitting ? (
-              <><Spinner size={14} />{mode === "vehicle" ? "Saving…" : "Creating…"}</>
+              <>{mode === "vehicle" ? "Saving…" : "Creating…"}<Spinner size={14} /></>
             ) : (
               copy.save
             )}
