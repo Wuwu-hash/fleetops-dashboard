@@ -1827,6 +1827,7 @@ a:focus-visible {
   gap: 20px;
   padding: 20px 16px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
 }
@@ -2246,6 +2247,7 @@ a:focus-visible {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .bu-dropzone {
