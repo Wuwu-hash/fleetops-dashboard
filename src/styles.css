@@ -1324,7 +1324,7 @@ img {
 .mfd-trigger:hover,
 .mfd-trigger--open {
   background: #fafafa;
-  border-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .mfd-trigger-icon {
