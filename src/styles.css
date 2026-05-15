@@ -1488,7 +1488,7 @@ img {
   align-items: center;
   gap: 8px;
   min-width: 200px;
-  padding: 0 12px;
+  padding: 8px 12px;
   background: #fff;
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 12px;
@@ -1508,7 +1508,7 @@ img {
 
 .map-search-field {
   flex: 1;
-  height: 36px;
+  height: auto;
   border: none;
   background: transparent;
   font-size: 13px;
