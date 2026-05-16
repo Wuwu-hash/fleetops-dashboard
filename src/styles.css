@@ -1890,10 +1890,6 @@ img {
 
 /* ── Shipment table card ──────────────────────────────────── */
 
-.shipment-card {
-  min-height: 360px;
-}
-
 .shipment-card .card-body {
   padding: 0;
 }
