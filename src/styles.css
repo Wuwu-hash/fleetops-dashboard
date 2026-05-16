@@ -1081,6 +1081,10 @@ img {
   gap: 4px;
 }
 
+.vehicle-type-icon {
+  opacity: 0.4;
+}
+
 .vehicle-id {
   color: rgba(0, 0, 0, 0.4);
   font-size: 12px;

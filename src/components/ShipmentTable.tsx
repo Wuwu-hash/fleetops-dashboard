@@ -130,7 +130,7 @@ export function ShipmentTable() {
                 </td>
                 <td>
                   <div className="vehicle-cell">
-                    <AppIcon name={vehicleIcon(s.vehicleType)} size={12} />
+                    <AppIcon name={vehicleIcon(s.vehicleType)} size={14} className="vehicle-type-icon" />
                     <span className="vehicle-id">{s.vehicle}</span>
                   </div>
                 </td>
