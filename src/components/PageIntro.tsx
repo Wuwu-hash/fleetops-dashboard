@@ -12,7 +12,7 @@ export function PageIntro() {
     <section className="page-intro">
       <div className="page-intro-copy">
         <h1>Welcome back, Monty</h1>
-        <div className="insight-banner">
+        <div className={`insight-banner${isRefreshing ? " insight-banner--skel" : ""}`}>
           {isRefreshing ? (
             <>
               <Sk w={20} h={20} circle />
