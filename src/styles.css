@@ -1365,8 +1365,8 @@ img {
 
 .vehicle-thumb {
   flex-shrink: 0;
-  width: 86px;
-  height: 52px;
+  width: 44px;
+  height: 24px;
   border-radius: 8px;
   background: #fafafa;
   display: flex;
