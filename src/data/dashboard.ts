@@ -45,11 +45,14 @@ export type ActiveDriver = {
   destination: string;
 };
 
+export type VehicleImageType = "truck-svg" | "scooter-svg" | "truck-png" | "car-png" | "van-svg";
+
 export type MaintenanceItem = {
   vehicleId: string;
   status: string;
   statusTone: "danger" | "warning" | "neutral";
   serviceType: string;
+  vehicleImage: VehicleImageType;
 };
 
 export const navSections: NavSection[] = [
@@ -163,10 +166,11 @@ export const activeDrivers: ActiveDriver[] = [
 ];
 
 export const maintenanceItems: MaintenanceItem[] = [
-  { vehicleId: "TRK-001", status: "Overdue 2 days", statusTone: "danger", serviceType: "Full service" },
-  { vehicleId: "SCT-029", status: "Overdue 1 day", statusTone: "danger", serviceType: "Oil change" },
-  { vehicleId: "TRK-009", status: "In 5 days", statusTone: "warning", serviceType: "Tyre check" },
-  { vehicleId: "CAR-092", status: "In 11 days", statusTone: "neutral", serviceType: "Routine service" }
+  { vehicleId: "TRK-001", status: "Overdue 2 days", statusTone: "danger",  serviceType: "Full service",    vehicleImage: "truck-svg"   },
+  { vehicleId: "SCT-029", status: "Overdue 1 day",  statusTone: "danger",  serviceType: "Oil change",      vehicleImage: "scooter-svg" },
+  { vehicleId: "TRK-009", status: "In 5 days",      statusTone: "warning", serviceType: "Tyre check",      vehicleImage: "truck-png"   },
+  { vehicleId: "CAR-092", status: "In 11 days",     statusTone: "neutral", serviceType: "Routine service", vehicleImage: "car-png"     },
+  { vehicleId: "VAN-015", status: "In 18 days",     statusTone: "neutral", serviceType: "Brake inspection", vehicleImage: "van-svg"    },
 ];
 
 export const shipments: ShipmentRow[] = [

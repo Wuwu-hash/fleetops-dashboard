@@ -1,13 +1,35 @@
+import type { VehicleImageType } from "../data/dashboard";
 import { maintenanceItems } from "../data/dashboard";
 import { AppIcon } from "./AppIcon";
 import { DataCard } from "./DataCard";
 
-const vehicleImg1 = new URL("../../assets/images of vehicles for service/Image_fx 1.png",    import.meta.url).href;
-const vehicleImg2 = new URL("../../assets/images of vehicles for service/Image_fx-10 1.png", import.meta.url).href;
-const vehicleImg3 = new URL("../../assets/images of vehicles for service/Image_fx-9 1.png",  import.meta.url).href;
-const vehicleImg4 = new URL("../../assets/images of vehicles for service/image 88.png",      import.meta.url).href;
+import truckSvg  from "../../assets/icons/Truck.svg";
+import scooterSvg from "../../assets/icons/scooter.svg";
+import vanSvg    from "../../assets/icons/van.svg";
 
-const VEHICLE_IMGS = [vehicleImg1, vehicleImg2, vehicleImg3, vehicleImg4];
+const truckPng   = new URL("../../assets/images of vehicles for service/Image_fx-9 1.png", import.meta.url).href;
+const carPng     = new URL("../../assets/images of vehicles for service/image 88.png",      import.meta.url).href;
+
+function VehicleImage({ type }: { type: VehicleImageType }) {
+  const flipped = type === "truck-svg" || type === "scooter-svg" || type === "van-svg";
+
+  const src =
+    type === "truck-svg"  ? truckSvg  :
+    type === "scooter-svg"? scooterSvg:
+    type === "van-svg"    ? vanSvg    :
+    type === "truck-png"  ? truckPng  :
+                            carPng;
+
+  return (
+    <div className="vehicle-thumb">
+      <img
+        src={src}
+        alt=""
+        className={`vehicle-thumb-img${flipped ? " vehicle-thumb-img--flipped" : ""}`}
+      />
+    </div>
+  );
+}
 
 export function MaintenanceCard() {
   return (
@@ -21,15 +43,9 @@ export function MaintenanceCard() {
       }
     >
       <div className="maintenance-list">
-        {maintenanceItems.map((item, i) => (
+        {maintenanceItems.map((item) => (
           <div key={item.vehicleId} className="maintenance-item">
-            <div className="vehicle-thumb">
-              <img
-                src={VEHICLE_IMGS[i % VEHICLE_IMGS.length]}
-                alt={item.vehicleId}
-                className="vehicle-thumb-img"
-              />
-            </div>
+            <VehicleImage type={item.vehicleImage} />
             <div className="driver-info">
               <div className="driver-info-row">
                 <span className="driver-name">{item.vehicleId}</span>
