@@ -33,7 +33,7 @@ export function ActiveDriversCard() {
                 <span className="driver-name">{driver.name}</span>
                 <span
                   className={`driver-status driver-status--${
-                    driver.status === "On route" ? "active"
+                    driver.status === "In transit" ? "active"
                     : driver.status === "Idle"     ? "idle"
                     : "break"
                   }`}

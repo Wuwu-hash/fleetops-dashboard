@@ -40,7 +40,7 @@ export type ShipmentRow = {
 
 export type ActiveDriver = {
   name: string;
-  status: "On route" | "Idle" | "On break";
+  status: "In transit" | "Idle" | "On break";
   origin: string;
   destination: string;
 };
@@ -155,10 +155,11 @@ export const schedule: ScheduleItem[] = [
 ];
 
 export const activeDrivers: ActiveDriver[] = [
-  { name: "Ngozi Eze", status: "On route", origin: "Oshodi", destination: "Ikeja" },
-  { name: "Emeka Okeke", status: "On route", origin: "Ikorodu", destination: "VI" },
-  { name: "Segun Adebayo", status: "Idle", origin: "Abuja", destination: "Lokoja" },
-  { name: "Chidi Okoro", status: "On break", origin: "Kano", destination: "Kaduna" }
+  { name: "Ngozi Eze",     status: "In transit", origin: "Oshodi",  destination: "Ikeja"  },
+  { name: "Emeka Okeke",   status: "In transit", origin: "Ikorodu", destination: "VI"     },
+  { name: "Segun Adebayo", status: "Idle",       origin: "Abuja",   destination: "Lokoja" },
+  { name: "Chidi Okoro",   status: "On break",   origin: "Kano",    destination: "Kaduna" },
+  { name: "Tunde Bakare",  status: "On break",   origin: "Lagos",   destination: "Ibadan" },
 ];
 
 export const maintenanceItems: MaintenanceItem[] = [

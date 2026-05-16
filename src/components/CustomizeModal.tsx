@@ -5,23 +5,23 @@ import closeIcon from "../../assets/icons/close-regular.svg";
 
 type ItemId = string;
 
-interface KpiItem  { id: ItemId; label: string }
-interface CardItem { id: ItemId; label: string }
+interface KpiItem  { id: ItemId; label: string; slotLabel: string }
+interface CardItem { id: ItemId; label: string; slotLabel: string }
 
 const ALL_KPIS: KpiItem[] = [
-  { id: "active-vehicles",   label: "Active vehicles" },
-  { id: "deliveries-today",  label: "Deliveries today" },
-  { id: "on-time-rate",      label: "On-time rate" },
-  { id: "exceptions",        label: "Exceptions" },
-  { id: "fleet-efficiency",  label: "Fleet efficiency" },
-  { id: "avg-delivery-time", label: "Average delivery time" },
+  { id: "active-vehicles",   label: "Active vehicles",       slotLabel: "KPI 1" },
+  { id: "deliveries-today",  label: "Deliveries today",      slotLabel: "KPI 2" },
+  { id: "on-time-rate",      label: "On-time rate",          slotLabel: "KPI 3" },
+  { id: "exceptions",        label: "Exceptions",            slotLabel: "KPI 4" },
+  { id: "fleet-efficiency",  label: "Fleet efficiency",      slotLabel: "KPI 5" },
+  { id: "avg-delivery-time", label: "Average delivery time", slotLabel: "KPI 6" },
 ];
 
 const ALL_CARDS: CardItem[] = [
-  { id: "schedule",       label: "Today's schedule" },
-  { id: "active-drivers", label: "Active drivers" },
-  { id: "maintenance",    label: "Upcoming maintenance" },
-  { id: "order-status",   label: "Order status" },
+  { id: "schedule",       label: "Today's schedule",     slotLabel: "Card 1" },
+  { id: "active-drivers", label: "Active drivers",       slotLabel: "Card 2" },
+  { id: "maintenance",    label: "Upcoming maintenance", slotLabel: "Card 3" },
+  { id: "order-status",   label: "Order status",         slotLabel: "Card 4" },
 ];
 
 const DEFAULT_KPI_SLOTS:  (ItemId | null)[] = ["active-vehicles", "deliveries-today", "on-time-rate", "exceptions"];
@@ -66,10 +66,9 @@ function DragHandle({ locked = false }: { locked?: boolean }) {
 function LockIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <rect x="2.5" y="6" width="9" height="6.5" rx="1.5"
-        stroke="rgba(0,0,0,0.35)" strokeWidth="1.2" />
+      <rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="rgba(0,0,0,0.35)" />
       <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"
-        stroke="rgba(0,0,0,0.35)" strokeWidth="1.2" strokeLinecap="round" />
+        stroke="rgba(0,0,0,0.35)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -239,10 +238,10 @@ export function CustomizeModal({ onClose, onSaved }: Props) {
         onDragOver={onDragOver({ kind: "kpi-slot", index })}
         onDragLeave={onDragLeave}
         onDrop={onDrop({ kind: "kpi-slot", index })}
-        style={{ cursor: id ? "grab" : "default" }}
       >
         {id ? (
           <>
+            <span className="cust-slot-label">KPI {index + 1}</span>
             <DragHandle />
             <span className="cust-slot-title">{item?.label}</span>
           </>
@@ -266,10 +265,10 @@ export function CustomizeModal({ onClose, onSaved }: Props) {
         onDragOver={onDragOver({ kind: "card-slot", index })}
         onDragLeave={onDragLeave}
         onDrop={onDrop({ kind: "card-slot", index })}
-        style={{ cursor: id ? "grab" : "default" }}
       >
         {id ? (
           <>
+            <span className="cust-slot-label">Card {index + 1}</span>
             <DragHandle />
             <span className="cust-slot-title">{item?.label}</span>
           </>
@@ -292,6 +291,7 @@ export function CustomizeModal({ onClose, onSaved }: Props) {
         onDragStart={onDragStart(src)}
         onDragEnd={onDragEnd}
       >
+        <span className="cust-slot-label">{item.slotLabel}</span>
         <DragHandle />
         <span className="cust-slot-title">{item.label}</span>
       </div>
