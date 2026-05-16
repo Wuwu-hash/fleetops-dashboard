@@ -5,7 +5,8 @@ import { DataCard } from "./DataCard";
 import { StatusBadge } from "./StatusBadge";
 import { ShipmentDateDropdown } from "./ShipmentDateDropdown";
 import type { DateFilterValue } from "./ShipmentDateDropdown";
-import { useToast } from "./DashboardShell";
+import { useToast, useRefresh } from "./DashboardShell";
+import { Sk } from "./Sk";
 import type { IconName } from "../lib/icons";
 
 const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
@@ -52,6 +53,7 @@ export function ShipmentTable() {
   const [customTo,    setCustomTo]    = useState("");
   const [copiedId,    setCopiedId]    = useState<string | null>(null);
   const showToast = useToast();
+  const { isRefreshing } = useRefresh();
 
   const copyId = useCallback((id: string) => {
     navigator.clipboard.writeText(id).then(() => {
@@ -107,7 +109,18 @@ export function ShipmentTable() {
             </tr>
           </thead>
           <tbody>
-            {filterByDate(shipments, dateFilter)
+            {isRefreshing ? (
+              [80,70,100,120,90,80,70].map((_, i) => (
+                <tr key={i}>
+                  <td><Sk w={80}  h={12} /></td>
+                  <td><Sk w={70}  h={12} /></td>
+                  <td><Sk w={100} h={12} /></td>
+                  <td><Sk w={120} h={12} /></td>
+                  <td><Sk w={90}  h={12} /></td>
+                  <td><Sk w={70}  h={12} /></td>
+                </tr>
+              ))
+            ) : filterByDate(shipments, dateFilter)
               .filter(s => TAB_STATUSES[activeTab].length === 0 || TAB_STATUSES[activeTab].includes(s.status))
               .map((s) => (
               <tr key={s.id}>

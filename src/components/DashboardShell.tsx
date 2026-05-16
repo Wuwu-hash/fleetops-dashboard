@@ -17,11 +17,16 @@ export const AddNewContext    = createContext<() => void>(() => {});
 export const ExportContext    = createContext<() => void>(() => {});
 export const CustomizeContext = createContext<() => void>(() => {});
 export const ToastContext     = createContext<(msg: string) => void>(() => {});
+export const RefreshContext   = createContext<{ isRefreshing: boolean; triggerRefresh: () => void }>({
+  isRefreshing: false,
+  triggerRefresh: () => {},
+});
 
 export const useAddNew        = () => useContext(AddNewContext);
 export const useExportReport  = () => useContext(ExportContext);
 export const useCustomize     = () => useContext(CustomizeContext);
 export const useToast         = () => useContext(ToastContext);
+export const useRefresh       = () => useContext(RefreshContext);
 
 type DashboardShellProps = {
   currentPage: string;
@@ -38,6 +43,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   const [exportOpen,     setExportOpen]     = useState(false);
   const [customizeOpen,  setCustomizeOpen]  = useState(false);
   const [toast,          setToast]          = useState<string | null>(null);
+  const [isRefreshing,   setIsRefreshing]   = useState(false);
 
   // Replace any in-flight toast immediately
   const showToast = useCallback((msg: string) => {
@@ -46,7 +52,14 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
     setTimeout(() => setToast(msg), 0);
   }, []);
 
+  const triggerRefresh = useCallback(() => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    setTimeout(() => setIsRefreshing(false), 4000);
+  }, [isRefreshing]);
+
   return (
+    <RefreshContext.Provider value={{ isRefreshing, triggerRefresh }}>
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
     <CustomizeContext.Provider value={() => setCustomizeOpen(true)}>
@@ -153,5 +166,6 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
     </CustomizeContext.Provider>
     </ExportContext.Provider>
     </AddNewContext.Provider>
+    </RefreshContext.Provider>
   );
 }

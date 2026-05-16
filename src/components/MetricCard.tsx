@@ -1,4 +1,6 @@
 import { AppIcon } from "./AppIcon";
+import { Sk } from "./Sk";
+import { useRefresh } from "./DashboardShell";
 import type { IconName } from "../lib/icons";
 
 type MetricCardProps = {
@@ -18,9 +20,22 @@ export function MetricCard({
   delta,
   tone
 }: MetricCardProps) {
+  const { isRefreshing } = useRefresh();
   const slashIdx = value.indexOf(" / ");
   const mainValue = slashIdx !== -1 ? value.slice(0, slashIdx) : value;
   const subValue = slashIdx !== -1 ? value.slice(slashIdx) : null;
+
+  if (isRefreshing) {
+    return (
+      <article className="metric-card">
+        <div className="skel-kpi">
+          <Sk w={80} h={11} />
+          <Sk w={100} h={24} />
+          <Sk w={70} h={10} />
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="metric-card">

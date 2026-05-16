@@ -3,6 +3,7 @@ import { AppIcon } from "./AppIcon";
 import { MapFilterDropdown } from "./MapFilterDropdown";
 import type { FilterOption } from "./MapFilterDropdown";
 import { icons } from "../lib/icons";
+import { useRefresh } from "./DashboardShell";
 
 const mapUrl = new URL("../../assets/icons/Map.png", import.meta.url).href;
 
@@ -122,6 +123,7 @@ const VEHICLE_OPTIONS: FilterOption[] = [
 // ── Component ────────────────────────────────────────────────
 
 export function MapCard() {
+  const { isRefreshing } = useRefresh();
   const [activePin,     setActivePin]     = useState<VehiclePin | null>(null);
   const [openDropdown,  setOpenDropdown]  = useState<string | null>(null);
   const [statusFilter,  setStatusFilter]  = useState("all");
@@ -152,10 +154,14 @@ export function MapCard() {
   return (
     <section className="card map-card">
       <div className="map-container">
+        {isRefreshing ? (
+          <div className="skel-map-fill" />
+        ) : (
         <img src={mapUrl} alt="Fleet map overview" className="map-bg-img" />
+        )}
 
         {/* Header overlay */}
-        <div className="map-header-overlay">
+        {!isRefreshing && <div className="map-header-overlay">
           <p className="map-title">Live fleet map</p>
           <div className="map-filters">
             <MapFilterDropdown
@@ -201,10 +207,10 @@ export function MapCard() {
               />
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Vehicle pins */}
-        {visiblePins.map((pin) => (
+        {!isRefreshing && visiblePins.map((pin) => (
           <div
             key={pin.id}
             className="vehicle-pin"
@@ -217,6 +223,7 @@ export function MapCard() {
         ))}
 
         {/* Legend */}
+        {!isRefreshing && (
         <div className="map-legend">
           <div className="map-legend-item">
             <span className="map-legend-dot" style={{ background: "#0ab86d" }} />
@@ -235,6 +242,7 @@ export function MapCard() {
             <span>On break</span>
           </div>
         </div>
+        )}
 
         <button className="map-fullscreen-btn icon-button" type="button" aria-label="Fullscreen map">
           <AppIcon name="fullscreenLine" size={16} />
