@@ -166,7 +166,7 @@ export function ShipmentTable() {
                       <span className="route-col-name">{s.route[0]}</span>
                     </div>
                     <div className="route-col-stop">
-                      <AppIcon name="locationLine" size={12} className="route-icon-dest" />
+                      <AppIcon name="locationLine" size={12} className={`route-icon-dest${s.status === "Delivered" ? " route-icon-dest--completed" : ""}`} />
                       <span className="route-col-name route-col-name--muted">{s.route[1]}</span>
                     </div>
                   </div>

@@ -113,11 +113,11 @@ const REGION_OPTIONS: FilterOption[] = [
 
 const VEHICLE_OPTIONS: FilterOption[] = [
   { value: "all",           label: "All" },
-  { value: "heavy-truck",   label: "Heavy truck",  icon: <img src={icons.truckLine}    width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
-  { value: "delivery-van",  label: "Delivery van", icon: <img src={icons.truckLine}    width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
-  { value: "scooter",       label: "Scooter",      icon: <img src={icons.eBike2Line}   width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
-  { value: "motorbike",     label: "Motorbike",    icon: <img src={icons.eBike2Line}   width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
-  { value: "sedan",         label: "Sedan car",    icon: <img src={icons.roadsterLine} width={16} height={16} alt="" style={{ opacity: 0.5 }} /> },
+  { value: "heavy-truck",   label: "Heavy truck"  },
+  { value: "delivery-van",  label: "Delivery van" },
+  { value: "scooter",       label: "Scooter"      },
+  { value: "motorbike",     label: "Motorbike"    },
+  { value: "sedan",         label: "Sedan car"    },
 ];
 
 // ── Component ────────────────────────────────────────────────

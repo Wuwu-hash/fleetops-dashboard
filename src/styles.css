@@ -904,7 +904,7 @@ img {
 
 .table-wrap {
   overflow-x: auto;
-  min-height: 420px;
+  min-height: 516px;
 }
 
 .data-table {
@@ -1042,6 +1042,11 @@ img {
   flex-shrink: 0;
 }
 
+.route-icon-dest--completed {
+  opacity: 1;
+  filter: brightness(0) saturate(100%) invert(47%) sepia(79%) saturate(661%) hue-rotate(349deg) brightness(103%) contrast(95%);
+}
+
 .route-col-name {
   font-size: 12px;
   font-weight: 500;
@@ -1124,7 +1129,7 @@ img {
 
 .badge-delivered {
   background: var(--bg-positive-soft);
-  color: var(--text-primary);
+  color: var(--text-positive);
 }
 
 .badge-upcoming {
@@ -1166,7 +1171,6 @@ img {
 
 .right-panels > .card:last-child {
   flex: 1;
-  min-height: 0;
 }
 
 /* ── Schedule card ────────────────────────────────────────── */
@@ -1789,6 +1793,10 @@ img {
 }
 
 /* ── Shipment table card ──────────────────────────────────── */
+
+.shipment-card {
+  min-height: 580px;
+}
 
 .shipment-card .card-body {
   padding: 0;
@@ -3070,7 +3078,7 @@ a:focus-visible {
 /* Unreadable / corrupted file message */
 .bu-doc-unreadable {
   padding: 16px;
-  margin: 0 16px 16px;
+  margin: 16px;
   border-radius: 8px;
   background: #fff8f0;
   border: 1px solid rgba(255, 146, 86, 0.25);

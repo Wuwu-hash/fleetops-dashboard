@@ -193,6 +193,7 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
   const fileRef     = useRef<HTMLInputElement>(null);
   const [closing,    setClosing]    = useState(false);
   const [cards,      setCards]      = useState<ReviewCard[]>(initialCards);
+  const fileCount = new Set(cards.map(c => c.fileName)).size;
   const [fieldVals,  setFieldVals]  = useState<Record<string, Record<string, string>>>(() =>
     Object.fromEntries(initialCards.map(c => [c.id, { ...c.fields }]))
   );
@@ -356,7 +357,7 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
           {/* Topbar: count + add more */}
           <div className="bu-review-topbar">
             <span className="bu-review-count">
-              {cards.length} document{cards.length !== 1 ? "s" : ""} added
+              {fileCount} document{fileCount !== 1 ? "s" : ""} · {cards.length} {mode === "vehicle" ? "vehicle" : "shipment"}{cards.length !== 1 ? "s" : ""} extracted
             </span>
             <button
               type="button"
