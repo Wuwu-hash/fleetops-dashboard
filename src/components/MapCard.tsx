@@ -11,9 +11,9 @@ const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", impor
 const avatar3 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
 const avatar4 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
 
-type PinColor    = "green" | "amber" | "red";
+type PinColor    = "green" | "amber" | "red" | "blue";
 type PinType     = "roadster" | "truck" | "ship" | "ebike";
-type PinStatus   = "In transit" | "Delayed" | "Idle";
+type PinStatus   = "In transit" | "Delayed" | "Idle" | "On break";
 type VehicleSub  = "sedan" | "heavy-truck" | "delivery-van" | "scooter" | "motorbike" | "ship";
 
 type VehiclePin = {
@@ -37,6 +37,7 @@ const PIN_BG: Record<PinColor, string> = {
   green: "#0ab86d",
   amber: "#ebac5b",
   red:   "#fd514e",
+  blue:  "#3B82F6",
 };
 
 const PIN_ICON: Record<PinType, string> = {
@@ -47,30 +48,34 @@ const PIN_ICON: Record<PinType, string> = {
 };
 
 const VEHICLE_PINS: VehiclePin[] = [
-  { id: "RDS-011", type: "roadster", vehicleSubtype: "sedan",         region: "Lagos",         color: "green", left: "27.5%", top: "68.0%", status: "In transit", driver: "Amara Osei",    avatar: avatar1, load: "72%",  lastCheckin: "3 mins ago",  fuel: "91%", service: "In 5 days"  },
-  { id: "RDS-024", type: "roadster", vehicleSubtype: "sedan",         region: "Abuja",         color: "green", left: "85.1%", top: "44.4%", status: "In transit", driver: "Fatima Bello",  avatar: avatar2, load: "89%",  lastCheckin: "8 mins ago",  fuel: "87%", service: "In 2 days"  },
-  { id: "TRK-055", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Kano",          color: "green", left: "55.3%", top: "30.0%", status: "In transit", driver: "Kofi Mensah",   avatar: avatar3, load: "65%",  lastCheckin: "1 min ago",   fuel: "78%", service: "Tomorrow"   },
-  { id: "TRK-032", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Port Harcourt", color: "green", left: "40.6%", top: "89.9%", status: "In transit", driver: "Ngozi Adeyemi", avatar: avatar4, load: "80%",  lastCheckin: "12 mins ago", fuel: "83%", service: "In 4 days"  },
-  { id: "TRK-018", type: "truck",    vehicleSubtype: "delivery-van",  region: "Lagos",         color: "amber", left: "6.5%",  top: "76.7%", status: "Idle",       driver: "Emeka Diallo",  avatar: avatar1, load: "0%",   lastCheckin: "34 mins ago", fuel: "55%", service: "In 7 days"  },
-  { id: "TRK-041", type: "truck",    vehicleSubtype: "heavy-truck",   region: "Abuja",         color: "red",   left: "34.6%", top: "25.9%", status: "Delayed",    driver: "Yemi Abubakar", avatar: avatar2, load: "93%",  lastCheckin: "22 mins ago", fuel: "40%", service: "Overdue"    },
-  { id: "SHP-007", type: "ship",     vehicleSubtype: "ship",          region: "Lagos",         color: "red",   left: "89.3%", top: "64.1%", status: "Delayed",    driver: "Taiwo Adebisi", avatar: avatar3, load: "100%", lastCheckin: "45 mins ago", fuel: "62%", service: "In 3 days"  },
-  { id: "EBK-003", type: "ebike",    vehicleSubtype: "scooter",       region: "Ibadan",        color: "amber", left: "13.2%", top: "31.4%", status: "Idle",       driver: "Chisom Okafor", avatar: avatar4, load: "20%",  lastCheckin: "18 mins ago", fuel: "—",   service: "In 10 days" },
-  { id: "EBK-009", type: "ebike",    vehicleSubtype: "scooter",       region: "Lagos",         color: "green", left: "52.6%", top: "71.6%", status: "In transit", driver: "Bola Adewale",  avatar: avatar1, load: "58%",  lastCheckin: "5 mins ago",  fuel: "—",   service: "In 6 days"  },
-  { id: "EBK-014", type: "ebike",    vehicleSubtype: "motorbike",     region: "Port Harcourt", color: "red",   left: "96.6%", top: "83.5%", status: "Delayed",    driver: "Segun Okonkwo", avatar: avatar2, load: "45%",  lastCheckin: "60 mins ago", fuel: "—",   service: "In 1 day"   },
-  { id: "RDS-038", type: "roadster", vehicleSubtype: "sedan",         region: "Ibadan",        color: "amber", left: "42.1%", top: "49.9%", status: "Idle",       driver: "Adaeze Nwosu",  avatar: avatar3, load: "10%",  lastCheckin: "27 mins ago", fuel: "70%", service: "In 8 days"  },
-  { id: "RDS-052", type: "roadster", vehicleSubtype: "sedan",         region: "Lagos",         color: "red",   left: "66.2%", top: "75.5%", status: "Delayed",    driver: "Obinna Eze",    avatar: avatar4, load: "88%",  lastCheckin: "40 mins ago", fuel: "35%", service: "Overdue"    },
+  { id: "RDS-011", type: "roadster", vehicleSubtype: "sedan",        region: "Lagos",         color: "green", left: "27.5%", top: "68.0%", status: "In transit", driver: "Amara Osei",    avatar: avatar1, load: "72%",  lastCheckin: "3 mins ago",  fuel: "91%", service: "In 5 days"  },
+  { id: "RDS-024", type: "roadster", vehicleSubtype: "sedan",        region: "Abuja",         color: "green", left: "85.1%", top: "44.4%", status: "In transit", driver: "Fatima Bello",  avatar: avatar2, load: "89%",  lastCheckin: "8 mins ago",  fuel: "87%", service: "In 2 days"  },
+  { id: "TRK-055", type: "truck",    vehicleSubtype: "heavy-truck",  region: "Kano",          color: "green", left: "55.3%", top: "30.0%", status: "In transit", driver: "Kofi Mensah",   avatar: avatar3, load: "65%",  lastCheckin: "1 min ago",   fuel: "78%", service: "Tomorrow"   },
+  { id: "TRK-032", type: "truck",    vehicleSubtype: "heavy-truck",  region: "Port Harcourt", color: "green", left: "40.6%", top: "89.9%", status: "In transit", driver: "Ngozi Adeyemi", avatar: avatar4, load: "80%",  lastCheckin: "12 mins ago", fuel: "83%", service: "In 4 days"  },
+  { id: "TRK-018", type: "truck",    vehicleSubtype: "delivery-van", region: "Lagos",         color: "amber", left: "6.5%",  top: "76.7%", status: "Idle",       driver: "Emeka Diallo",  avatar: avatar1, load: "0%",   lastCheckin: "34 mins ago", fuel: "55%", service: "In 7 days"  },
+  { id: "TRK-041", type: "truck",    vehicleSubtype: "heavy-truck",  region: "Abuja",         color: "red",   left: "34.6%", top: "25.9%", status: "Delayed",    driver: "Yemi Abubakar", avatar: avatar2, load: "93%",  lastCheckin: "22 mins ago", fuel: "40%", service: "Overdue"    },
+  { id: "SHP-007", type: "ship",     vehicleSubtype: "ship",         region: "Lagos",         color: "red",   left: "89.3%", top: "64.1%", status: "Delayed",    driver: "Taiwo Adebisi", avatar: avatar3, load: "100%", lastCheckin: "45 mins ago", fuel: "62%", service: "In 3 days"  },
+  { id: "EBK-003", type: "ebike",    vehicleSubtype: "scooter",      region: "Ibadan",        color: "amber", left: "13.2%", top: "31.4%", status: "Idle",       driver: "Chisom Okafor", avatar: avatar4, load: "20%",  lastCheckin: "18 mins ago", fuel: "—",   service: "In 10 days" },
+  { id: "EBK-009", type: "ebike",    vehicleSubtype: "scooter",      region: "Lagos",         color: "green", left: "52.6%", top: "71.6%", status: "In transit", driver: "Bola Adewale",  avatar: avatar1, load: "58%",  lastCheckin: "5 mins ago",  fuel: "—",   service: "In 6 days"  },
+  { id: "EBK-014", type: "ebike",    vehicleSubtype: "motorbike",    region: "Port Harcourt", color: "red",   left: "96.6%", top: "83.5%", status: "Delayed",    driver: "Segun Okonkwo", avatar: avatar2, load: "45%",  lastCheckin: "60 mins ago", fuel: "—",   service: "In 1 day"   },
+  { id: "RDS-038", type: "roadster", vehicleSubtype: "sedan",        region: "Ibadan",        color: "amber", left: "42.1%", top: "49.9%", status: "Idle",       driver: "Adaeze Nwosu",  avatar: avatar3, load: "10%",  lastCheckin: "27 mins ago", fuel: "70%", service: "In 8 days"  },
+  { id: "RDS-052", type: "roadster", vehicleSubtype: "sedan",        region: "Lagos",         color: "red",   left: "66.2%", top: "75.5%", status: "Delayed",    driver: "Obinna Eze",    avatar: avatar4, load: "88%",  lastCheckin: "40 mins ago", fuel: "35%", service: "Overdue"    },
+  { id: "TRK-027", type: "truck",    vehicleSubtype: "delivery-van", region: "Abuja",         color: "blue",  left: "72.4%", top: "38.2%", status: "On break",   driver: "Chidi Okoro",   avatar: avatar1, load: "0%",   lastCheckin: "11 mins ago", fuel: "68%", service: "In 9 days"  },
+  { id: "EBK-021", type: "ebike",    vehicleSubtype: "scooter",      region: "Lagos",         color: "blue",  left: "19.8%", top: "58.6%", status: "On break",   driver: "Tunde Bakare",  avatar: avatar2, load: "0%",   lastCheckin: "6 mins ago",  fuel: "—",   service: "In 12 days" },
 ];
 
 const STATUS_BADGE: Record<PinStatus, string> = {
   "In transit": "badge-success",
   "Delayed":    "badge-danger",
   "Idle":       "badge-neutral",
+  "On break":   "badge-blue",
 };
 
 const LOAD_COLOR: Record<PinStatus, string> = {
   "In transit": "var(--text-positive)",
   "Delayed":    "var(--text-danger)",
   "Idle":       "var(--text-secondary)",
+  "On break":   "#3B82F6",
 };
 
 // ── Dropdown option data ─────────────────────────────────────
@@ -80,6 +85,7 @@ const STATUS_OPTIONS: FilterOption[] = [
   { value: "In transit", label: "In transit" },
   { value: "Delayed",    label: "Delayed" },
   { value: "Idle",       label: "Idle" },
+  { value: "On break",   label: "On break" },
 ];
 
 function NigeriaFlag() {
@@ -126,9 +132,9 @@ export function MapCard() {
   const flipAbove = activePin ? parseFloat(activePin.top) > 50 : false;
 
   const visiblePins = VEHICLE_PINS.filter(pin => {
-    if (statusFilter  !== "all" && pin.status          !== statusFilter)  return false;
-    if (regionFilter  !== "all" && pin.region           !== regionFilter)  return false;
-    if (vehicleFilter !== "all" && pin.vehicleSubtype   !== vehicleFilter) return false;
+    if (statusFilter  !== "all" && pin.status        !== statusFilter)  return false;
+    if (regionFilter  !== "all" && pin.region         !== regionFilter)  return false;
+    if (vehicleFilter !== "all" && pin.vehicleSubtype !== vehicleFilter) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (
@@ -141,7 +147,7 @@ export function MapCard() {
   });
 
   const open  = (id: string) => setOpenDropdown(id);
-  const close  = () => setOpenDropdown(null);
+  const close = () => setOpenDropdown(null);
 
   return (
     <section className="card map-card">
@@ -223,6 +229,10 @@ export function MapCard() {
           <div className="map-legend-item">
             <span className="map-legend-dot" style={{ background: "#ebac5b" }} />
             <span>Idle</span>
+          </div>
+          <div className="map-legend-item">
+            <span className="map-legend-dot" style={{ background: "#3B82F6" }} />
+            <span>On break</span>
           </div>
         </div>
 
