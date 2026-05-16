@@ -1,5 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { AppIcon } from "./AppIcon";
+import { useRefresh } from "./DashboardShell";
 
 type Theme = "light" | "dark";
 
@@ -8,34 +9,37 @@ type TopBarProps = {
 };
 
 export function TopBar({ currentPage }: TopBarProps) {
-  const [theme, setTheme]           = useState<Theme>("light");
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [theme, setTheme] = useState<Theme>("light");
+  const { isRefreshing, triggerRefresh } = useRefresh();
   const hasUnread = true;
-
-  const handleRefresh = useCallback(() => {
-    if (isRefreshing) return;
-    setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 600);
-  }, [isRefreshing]);
 
   return (
     <header className="topbar">
       <div className="topbar-title">{currentPage}</div>
 
       <div className="topbar-actions">
-        {/* Refresh */}
-        <button
-          className="topbar-btn"
-          type="button"
-          aria-label="Refresh data"
-          onClick={handleRefresh}
-        >
-          <AppIcon
-            name="refreshLine"
-            size={16}
-            className={isRefreshing ? "icon-spinning" : ""}
-          />
-        </button>
+        {/* Refresh cluster */}
+        <div className="refresh-cluster">
+          <button
+            className={`topbar-btn${isRefreshing ? " topbar-btn--refreshing" : ""}`}
+            type="button"
+            aria-label="Refresh data"
+            onClick={triggerRefresh}
+            disabled={isRefreshing}
+          >
+            <AppIcon
+              name="refreshLine"
+              size={16}
+              className={isRefreshing ? "icon-spinning icon-spinning--orange" : ""}
+            />
+          </button>
+
+          {isRefreshing && (
+            <span className="refreshing-label" aria-live="polite">
+              Refreshing...
+            </span>
+          )}
+        </div>
 
         {/* Theme toggle pill */}
         <div className="theme-toggle-pill" role="group">

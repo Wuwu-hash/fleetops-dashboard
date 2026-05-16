@@ -401,37 +401,16 @@ img {
 .refreshing-label {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
   font-size: 12px;
   font-weight: 500;
   color: #ff9256;
-  animation: label-fade-in 200ms ease forwards;
   white-space: nowrap;
+  animation: label-fade-in 200ms ease forwards;
 }
 
 @keyframes label-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-.refreshing-dot {
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ff9256;
-  margin-left: 1px;
-  animation: dot-pulse 1.2s ease-in-out infinite;
-  opacity: 0.3;
-}
-
-.refreshing-dot:nth-child(2) { animation-delay: 0ms; }
-.refreshing-dot:nth-child(3) { animation-delay: 150ms; }
-.refreshing-dot:nth-child(4) { animation-delay: 300ms; }
-
-@keyframes dot-pulse {
-  0%, 100% { opacity: 0.3; }
-  50%       { opacity: 1; }
 }
 
 /* Theme toggle pill */
@@ -486,6 +465,11 @@ img {
   animation: icon-spin 600ms linear infinite;
 }
 
+/* Orange tint for the refresh icon while active */
+.icon-spinning--orange {
+  filter: brightness(0) saturate(100%) invert(67%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
 @keyframes icon-spin {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
@@ -511,31 +495,49 @@ img {
 .overview-screen {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   position: relative;
 }
 
-/* Dim real content during refresh */
-.overview-screen--refreshing > *:not(.overview-skeleton) {
-  opacity: 0.4;
-  transition: opacity 150ms ease;
-  pointer-events: none;
+/* ── Skeleton loader system ──────────────────────────────── */
+
+/* Content wrapper — hidden during load, fades in after */
+.overview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-/* ── Skeleton loader overlay ─────────────────────────────── */
+.overview-content--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.overview-content--fading-in {
+  opacity: 0;
+  pointer-events: none;
+  animation: content-fade-in 300ms ease 100ms forwards;
+}
+
+@keyframes content-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Shimmer base */
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
 
-.skel-rect {
+.sk {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
-  border-radius: 6px;
   flex-shrink: 0;
 }
 
+/* Skeleton overlay — mirrors the overview-content layout */
 .overview-skeleton {
   position: absolute;
   inset: 0;
@@ -543,97 +545,87 @@ img {
   flex-direction: column;
   gap: 16px;
   pointer-events: none;
-  animation: skel-fade-in 150ms ease forwards;
+  animation: skel-fade-in 120ms ease forwards;
 }
 
-@keyframes skel-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.overview-skeleton--exit {
+  animation: skel-fade-out 200ms ease forwards;
 }
 
-/* KPI row skeleton */
-.skel-metrics-panel {
+@keyframes skel-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes skel-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* PageIntro skeleton */
+.skel-page-intro {
   display: flex;
-  align-items: stretch;
-  gap: 0;
-  height: 132px;
-  padding: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.skel-kpi-card {
-  flex: 1;
+.skel-page-intro-copy {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 4px 16px 4px 0;
+  gap: 12px;
+}
+
+.skel-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 146, 86, 0.08);
+}
+
+.skel-page-intro-actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.skel-kpi-card + .skel-kpi-card {
-  border-left: 1px solid rgba(0, 0, 0, 0.04);
-  padding-left: 16px;
+/* KPI skeleton — reuses real .metrics-panel + .metrics-divider */
+.skel-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding-bottom: 8px;
+  justify-content: space-between;
 }
 
-.skel-kpi-label { width: 80px;  height: 12px; }
-.skel-kpi-value { width: 120px; height: 28px; }
-.skel-kpi-delta { width: 60px;  height: 10px; }
+/* Card body with skeleton rows */
+.skel-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-/* Main grid skeleton */
-.skel-grid {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 16px;
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skel-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   flex: 1;
 }
 
-.skel-left {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.skel-right {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.skel-card {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s linear infinite;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.skel-card--tall { flex: 2; min-height: 120px; }
-.skel-card--mid  { flex: 1; min-height: 80px;  }
-
-/* Map skeleton */
-.skel-map {
+/* Map fill — sits inside .map-card and fills the container */
+.skel-map-fill {
   height: 437px;
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
   border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  flex-shrink: 0;
 }
 
 /* Shipment table skeleton */
-.skel-table-card {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
+.skel-table-wrap {
+  padding: 0 16px 14px;
 }
 
 .skel-table-row {
@@ -644,14 +636,10 @@ img {
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.skel-table-header-row {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+.skel-table-hdr {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 12px;
-  margin-bottom: 2px;
 }
-
-.skel-th { height: 12px; }
-.skel-td { height: 12px; }
 
 .page-intro {
   display: flex;
