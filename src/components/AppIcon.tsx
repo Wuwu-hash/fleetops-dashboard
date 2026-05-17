@@ -19,7 +19,7 @@ export function AppIcon({
       alt={alt}
       width={size}
       height={size}
-      className={className}
+      className={`app-icon${className ? ` ${className}` : ""}`}
       style={{ width: size, height: size }}
     />
   );

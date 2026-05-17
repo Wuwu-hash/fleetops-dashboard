@@ -1,15 +1,12 @@
-import { useState } from "react";
 import { AppIcon } from "./AppIcon";
-import { useRefresh } from "./DashboardShell";
-
-type Theme = "light" | "dark";
+import { useRefresh, useTheme } from "./DashboardShell";
 
 type TopBarProps = {
   currentPage: string;
 };
 
 export function TopBar({ currentPage }: TopBarProps) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const { theme, setTheme } = useTheme();
   const { isRefreshing, triggerRefresh } = useRefresh();
   const hasUnread = true;
 
@@ -42,7 +39,7 @@ export function TopBar({ currentPage }: TopBarProps) {
         </div>
 
         {/* Theme toggle pill */}
-        <div className="theme-toggle-pill" role="group">
+        <div className="theme-toggle-pill" role="group" aria-label="Theme">
           <button
             className={`theme-toggle-btn${theme === "dark" ? " theme-toggle-btn--active" : ""}`}
             type="button"
@@ -50,7 +47,7 @@ export function TopBar({ currentPage }: TopBarProps) {
             aria-pressed={theme === "dark"}
             onClick={() => setTheme("dark")}
           >
-            <AppIcon name="moonLine" size={20} />
+            <AppIcon name="moonFilled" size={12} />
           </button>
           <button
             className={`theme-toggle-btn${theme === "light" ? " theme-toggle-btn--active" : ""}`}
@@ -59,7 +56,7 @@ export function TopBar({ currentPage }: TopBarProps) {
             aria-pressed={theme === "light"}
             onClick={() => setTheme("light")}
           >
-            <AppIcon name="sunFill" size={21} />
+            <AppIcon name="sunFill" size={12} />
           </button>
         </div>
 

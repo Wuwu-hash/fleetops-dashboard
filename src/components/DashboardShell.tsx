@@ -1,4 +1,4 @@
-import { useState, createContext, useContext, useCallback } from "react";
+import { useState, createContext, useContext, useCallback, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -21,12 +21,23 @@ export const RefreshContext   = createContext<{ isRefreshing: boolean; triggerRe
   isRefreshing: false,
   triggerRefresh: () => {},
 });
+export const ThemeContext = createContext<{ theme: "light" | "dark"; setTheme: (t: "light" | "dark") => void }>({
+  theme: "light",
+  setTheme: () => {},
+});
 
 export const useAddNew        = () => useContext(AddNewContext);
 export const useExportReport  = () => useContext(ExportContext);
 export const useCustomize     = () => useContext(CustomizeContext);
 export const useToast         = () => useContext(ToastContext);
 export const useRefresh       = () => useContext(RefreshContext);
+export const useTheme         = () => useContext(ThemeContext);
+
+function getInitialTheme(): "light" | "dark" {
+  const saved = localStorage.getItem("fleetops-theme");
+  if (saved === "light" || saved === "dark") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 type DashboardShellProps = {
   currentPage: string;
@@ -34,6 +45,18 @@ type DashboardShellProps = {
 };
 
 export function DashboardShell({ currentPage, children }: DashboardShellProps) {
+  const [theme, setThemeState] = useState<"light" | "dark">(getInitialTheme);
+
+  const setTheme = useCallback((t: "light" | "dark") => {
+    setThemeState(t);
+    localStorage.setItem("fleetops-theme", t);
+    document.documentElement.setAttribute("data-theme", t);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, []);
+
   const [collapsed,      setCollapsed]      = useState(false);
   const [addNewOpen,     setAddNewOpen]     = useState(false);
   const [shipmentOpen,   setShipmentOpen]   = useState(false);
@@ -59,6 +82,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
   }, [isRefreshing]);
 
   return (
+    <ThemeContext.Provider value={{ theme, setTheme }}>
     <RefreshContext.Provider value={{ isRefreshing, triggerRefresh }}>
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
@@ -167,5 +191,6 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
     </ExportContext.Provider>
     </AddNewContext.Provider>
     </RefreshContext.Provider>
+    </ThemeContext.Provider>
   );
 }

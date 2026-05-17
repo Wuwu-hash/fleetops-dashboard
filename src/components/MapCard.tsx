@@ -3,9 +3,10 @@ import { AppIcon } from "./AppIcon";
 import { MapFilterDropdown } from "./MapFilterDropdown";
 import type { FilterOption } from "./MapFilterDropdown";
 import { icons } from "../lib/icons";
-import { useRefresh } from "./DashboardShell";
+import { useRefresh, useTheme } from "./DashboardShell";
 
-const mapUrl = new URL("../../assets/icons/Map.png", import.meta.url).href;
+const mapUrl     = new URL("../../assets/icons/Map.png", import.meta.url).href;
+const mapUrlDark = icons.darkMapPng;
 
 const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
 const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
@@ -124,6 +125,7 @@ const VEHICLE_OPTIONS: FilterOption[] = [
 
 export function MapCard() {
   const { isRefreshing } = useRefresh();
+  const { theme } = useTheme();
   const [activePin,     setActivePin]     = useState<VehiclePin | null>(null);
   const [openDropdown,  setOpenDropdown]  = useState<string | null>(null);
   const [statusFilter,  setStatusFilter]  = useState("all");
@@ -157,7 +159,7 @@ export function MapCard() {
         {isRefreshing ? (
           <div className="skel-map-fill" />
         ) : (
-        <img src={mapUrl} alt="Fleet map overview" className="map-bg-img" />
+        <img src={theme === "dark" ? mapUrlDark : mapUrl} alt="Fleet map overview" className="map-bg-img" />
         )}
 
         {/* Header overlay */}
