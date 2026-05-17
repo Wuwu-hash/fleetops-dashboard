@@ -25,39 +25,37 @@ export function MetricCard({
   const mainValue = slashIdx !== -1 ? value.slice(0, slashIdx) : value;
   const subValue = slashIdx !== -1 ? value.slice(slashIdx) : null;
 
-  if (isRefreshing) {
-    return (
-      <article className="metric-card">
-        <div className="skel-kpi">
+  return (
+    <article className="metric-card">
+      {isRefreshing ? (
+        <div key="skeleton" className="skel-kpi">
           <Sk w={80} h={11} />
           <Sk w={100} h={24} />
           <Sk w={70} h={10} />
         </div>
-      </article>
-    );
-  }
-
-  return (
-    <article className="metric-card">
-      <div className="metric-label-row">
-        <div className="metric-label">
-          <AppIcon name={icon} size={14} />
-          <span>{label}</span>
+      ) : (
+        <div key="content" className="content-appear">
+          <div className="metric-label-row">
+            <div className="metric-label">
+              <AppIcon name={icon} size={14} />
+              <span>{label}</span>
+            </div>
+            <button className="icon-ghost" aria-label={`Open ${label} details`}>
+              <AppIcon name="more2Fill" size={14} />
+            </button>
+          </div>
+          <div className="metric-body">
+            <div className="metric-value">
+              {mainValue}
+              {subValue && <span className="metric-value-sub">{subValue}</span>}
+            </div>
+            <div className="metric-foot">
+              <span>{comparison}</span>
+              <span className={`delta-pill ${tone}`}>{delta}</span>
+            </div>
+          </div>
         </div>
-        <button className="icon-ghost" aria-label={`Open ${label} details`}>
-          <AppIcon name="more2Fill" size={14} />
-        </button>
-      </div>
-      <div className="metric-body">
-        <div className="metric-value">
-          {mainValue}
-          {subValue && <span className="metric-value-sub">{subValue}</span>}
-        </div>
-        <div className="metric-foot">
-          <span>{comparison}</span>
-          <span className={`delta-pill ${tone}`}>{delta}</span>
-        </div>
-      </div>
+      )}
     </article>
   );
 }

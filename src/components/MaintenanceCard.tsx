@@ -9,8 +9,8 @@ import truckSvg  from "../../assets/icons/Truck.svg";
 import scooterSvg from "../../assets/icons/scooter.svg";
 import vanSvg    from "../../assets/icons/van.svg";
 
-const truckPng   = new URL("../../assets/images of vehicles for service/Image_fx-9 1.png", import.meta.url).href;
-const carPng     = new URL("../../assets/images of vehicles for service/image 88.png",      import.meta.url).href;
+const truckPng   = new URL("../../assets/icons/TRK - 009.png", import.meta.url).href;
+const carPng     = new URL("../../assets/icons/CAR - 092.png", import.meta.url).href;
 
 function VehicleImage({ type }: { type: VehicleImageType }) {
   const flipped = type === "truck-svg" || type === "scooter-svg" || type === "van-svg";
@@ -54,9 +54,9 @@ export function MaintenanceCard() {
         </button>
       }
     >
-      <div className="maintenance-list">
-        {isRefreshing ? (
-          SKL_MAINT.map((r, i) => (
+      {isRefreshing ? (
+        <div key="skeleton" className="maintenance-list">
+          {SKL_MAINT.map((r, i) => (
             <div key={i} className="maintenance-item">
               <div className="vehicle-thumb">
                 <Sk w={44} h={24} r={4} />
@@ -69,9 +69,11 @@ export function MaintenanceCard() {
                 <Sk w={r.svc} h={10} />
               </div>
             </div>
-          ))
-        ) : (
-          maintenanceItems.map((item) => (
+          ))}
+        </div>
+      ) : (
+        <div key="content" className="maintenance-list content-appear">
+          {maintenanceItems.map((item) => (
             <div key={item.vehicleId} className="maintenance-item">
               <VehicleImage type={item.vehicleImage} />
               <div className="driver-info">
@@ -85,9 +87,9 @@ export function MaintenanceCard() {
                 <span className="maintenance-type">{item.serviceType}</span>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </DataCard>
   );
 }

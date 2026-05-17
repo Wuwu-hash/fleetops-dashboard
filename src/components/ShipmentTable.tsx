@@ -108,7 +108,7 @@ export function ShipmentTable() {
               <th>Status</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className={!isRefreshing ? "content-appear" : undefined} key={isRefreshing ? "skeleton" : "content"}>
             {isRefreshing ? (
               [80,70,100,120,90,80,70].map((_, i) => (
                 <tr key={i}>

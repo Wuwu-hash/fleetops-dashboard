@@ -5,8 +5,8 @@ import type { FilterOption } from "./MapFilterDropdown";
 import { icons } from "../lib/icons";
 import { useRefresh, useTheme } from "./DashboardShell";
 
-const mapUrl     = new URL("../../assets/icons/Map.png", import.meta.url).href;
-const mapUrlDark = icons.darkMapPng;
+const mapUrl     = new URL("../../assets/icons/Map.png",          import.meta.url).href;
+const mapUrlDark = new URL("../../assets/icons/Dark mode map.svg", import.meta.url).href;
 
 const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
 const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
@@ -162,8 +162,8 @@ export function MapCard() {
         <img src={theme === "dark" ? mapUrlDark : mapUrl} alt="Fleet map overview" className="map-bg-img" />
         )}
 
-        {/* Header overlay */}
-        {!isRefreshing && <div className="map-header-overlay">
+        {/* Header overlay — always visible */}
+        <div className="map-header-overlay">
           <p className="map-title">Live fleet map</p>
           <div className="map-filters">
             <MapFilterDropdown
@@ -209,7 +209,7 @@ export function MapCard() {
               />
             </div>
           </div>
-        </div>}
+        </div>
 
         {/* Vehicle pins */}
         {!isRefreshing && visiblePins.map((pin) => (

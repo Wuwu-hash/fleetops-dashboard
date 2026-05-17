@@ -23,9 +23,9 @@ export function ScheduleCard() {
         </button>
       }
     >
-      <div className="timeline">
-        {isRefreshing ? (
-          SKL_ROWS.map((r, i) => (
+      {isRefreshing ? (
+        <div key="skeleton" className="timeline">
+          {SKL_ROWS.map((r, i) => (
             <article key={i} className="timeline-item">
               <div className="timeline-rail" aria-hidden="true">
                 <span className="timeline-dot" />
@@ -39,9 +39,11 @@ export function ScheduleCard() {
                 <Sk w={r.w2} h={10} />
               </div>
             </article>
-          ))
-        ) : (
-          schedule.map((item) => (
+          ))}
+        </div>
+      ) : (
+        <div key="content" className="timeline content-appear">
+          {schedule.map((item) => (
             <article
               key={item.orderId}
               className={`timeline-item ${item.muted ? "muted" : ""}`.trim()}
@@ -74,9 +76,9 @@ export function ScheduleCard() {
                 </div>
               </div>
             </article>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </DataCard>
   );
 }

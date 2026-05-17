@@ -222,6 +222,10 @@ img {
   color: #FF9256;
 }
 
+.nav-item.active .app-icon {
+  filter: brightness(0) saturate(100%) invert(67%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
 .nav-badge {
   margin-left: auto;
   display: inline-flex;
@@ -374,7 +378,7 @@ img {
   justify-content: center;
   width: 32px;
   height: 32px;
-  background: #fff;
+  background: #fafafa;
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 50px;
   cursor: pointer;
@@ -382,70 +386,66 @@ img {
 }
 
 .topbar-btn:hover {
-  background: #fafafa;
+  background: #f0f0f0;
 }
 
-.topbar-btn--refreshing {
-  cursor: wait;
-  pointer-events: none;
-  opacity: 0.7;
-}
 
-/* Refresh cluster — button + "Refreshing..." label side by side */
-.refresh-cluster {
+/* Refreshing pill — shown instead of the icon button while data loads */
+.refresh-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.refreshing-label {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 500;
-  color: #ff9256;
-  white-space: nowrap;
-  animation: label-fade-in 200ms ease forwards;
-}
-
-@keyframes label-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Theme toggle pill */
-.theme-toggle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 2px 4px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 6px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 50px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #F66211;
+  white-space: nowrap;
+}
+
+.refresh-pill .app-icon {
+  filter: brightness(0) saturate(100%) invert(47%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
+/* Theme toggle — single clickable frame */
+.theme-toggle-frame {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fafafa;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50px;
+  cursor: pointer;
   transition: background 150ms ease;
 }
 
-.theme-toggle-pill:hover {
-  background: #fafafa;
+.theme-toggle-frame:hover {
+  background: #f0f0f0;
 }
 
-.theme-toggle-btn {
-  width: 24px;
-  height: 24px;
+.theme-icon--active {
+  filter: brightness(0) saturate(100%) invert(47%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
+.theme-icon--inactive {
+  filter: brightness(0) invert(51%);
+}
+
+.theme-icon--dark-sun {
+  filter: brightness(0) invert(54%) saturate(0%);
+}
+
+.theme-icon-bubble {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  border: 0;
+  width: 24px;
+  height: 24px;
+  background: #FFF1E9;
   border-radius: 50%;
-  cursor: pointer;
-  transition: background 150ms ease;
-  flex-shrink: 0;
-}
-
-.theme-toggle-btn--active {
-  background: rgba(255, 146, 86, 0.12);
 }
 
 /* Notification unread dot */
@@ -462,7 +462,7 @@ img {
 
 /* Refresh spin animation — continuous while refreshing */
 .icon-spinning {
-  animation: icon-spin 600ms linear infinite;
+  animation: icon-spin 1s linear infinite;
 }
 
 /* Orange tint for the refresh icon while active */
@@ -500,18 +500,32 @@ img {
 
 /* ── Skeleton loader system ──────────────────────────────── */
 
-/* ── Shimmer skeleton ──────────────────────────────────────── */
+/* Shimmer keyframe */
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
 
+/* Skeleton enter / exit */
+@keyframes skel-enter   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes skel-exit    { from { opacity: 1; } to { opacity: 0; } }
+@keyframes content-enter { from { opacity: 0; } to { opacity: 1; } }
+
+/* Base shimmer shape */
 .sk {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-color: #E5E7EB;
+  background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
   flex-shrink: 0;
   display: inline-block;
+}
+
+/* Skeleton enter / exit animations kept for component-level use */
+
+/* Content fade-in after skeleton exits */
+.content-appear {
+  animation: content-enter 300ms ease both;
 }
 
 /* KPI skeleton — same height as real metric-card content */
@@ -528,7 +542,8 @@ img {
 .skel-map-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-color: #E5E7EB;
+  background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
   border-radius: 12px;
@@ -569,7 +584,8 @@ img {
 }
 
 .insight-banner--skel {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-color: #E5E7EB;
+  background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
   gap: 8px;
@@ -631,7 +647,8 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  width: 28px;
+  height: 28px;
   background: #fafafa;
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 50px;
@@ -662,6 +679,7 @@ img {
 .button-primary:hover {
   background: #f07a3a;
 }
+
 
 .metrics-panel {
   display: flex;
@@ -962,6 +980,7 @@ img {
 
 .copy-icon--copied {
   opacity: 1;
+  filter: none;
 }
 
 .vehicle-cell,
@@ -1006,7 +1025,7 @@ img {
   top: 12px;
   bottom: 12px;
   width: 0;
-  border-left: 1px dashed rgba(0, 0, 0, 0.15);
+  border-left: 1px dashed #838383;
 }
 
 .route-col-stop {
@@ -1276,7 +1295,6 @@ img {
   width: 44px;
   height: 24px;
   border-radius: 8px;
-  background: #fafafa;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1446,6 +1464,7 @@ img {
   margin-right: 8px;
   opacity: 0.4;
 }
+
 
 .mfd-trigger-label {
   font-weight: 400;
@@ -1787,10 +1806,15 @@ img {
   bottom: 12px;
   right: 12px;
   z-index: 10;
+  width: 32px;
+  height: 32px;
   background: rgba(250, 250, 250, 0.95);
   backdrop-filter: blur(8px);
   border-radius: 999px;
   box-shadow: 0 3px 3px rgba(148,148,148,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ── Shipment table card ──────────────────────────────────── */
@@ -1817,7 +1841,7 @@ img {
   align-items: center;
   padding: 4px;
   border-radius: 12px;
-  background: var(--bg-surface-muted);
+  background: var(--bg-app);
   border: 1px solid var(--border-subtle);
 }
 
@@ -1854,7 +1878,7 @@ img {
   font-size: 12px;
   font-weight: 400;
   letter-spacing: -0.008em;
-  background: #fafafa;
+  background: var(--bg-app);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
   color: #000;
@@ -1872,7 +1896,7 @@ img {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--bg-app);
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 10px;
   font-size: 13px;
@@ -1884,7 +1908,7 @@ img {
 
 .sdd-trigger:hover,
 .sdd-trigger--open {
-  background: #fafafa;
+  background: var(--bg-surface-muted);
   border-color: rgba(0, 0, 0, 0.06);
 }
 
@@ -3840,7 +3864,7 @@ a:focus-visible {
   color-scheme: dark;
 
   /* ── Background surfaces ──────────────────────────────────── */
-  --bg-app:            #0f0e11;
+  --bg-app:            #060405;
   --bg-surface:        #1b1a1d;
   --bg-surface-muted:  #232127;
   --bg-positive-soft:  rgba(10, 184, 109, 0.14);
@@ -3871,6 +3895,30 @@ a:focus-visible {
   filter: invert(1) brightness(0.9);
 }
 
+[data-theme="dark"] .nav-item.active .app-icon {
+  filter: brightness(0) saturate(100%) invert(67%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
+[data-theme="dark"] .mfd-trigger-icon img,
+[data-theme="dark"] .mfd-search-icon,
+[data-theme="dark"] .mfd-opt-icon img,
+[data-theme="dark"] .map-search-icon {
+  filter: invert(1) brightness(0.52);
+  opacity: 1;
+}
+
+[data-theme="dark"] .mfd-chevron,
+[data-theme="dark"] .sdd-cal-icon,
+[data-theme="dark"] .sdd-chevron {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+}
+
+[data-theme="dark"] .mfd-trigger-icon {
+  opacity: 1;
+}
+
+
 /* Logo must keep its brand color — do not invert */
 [data-theme="dark"] .sidebar-brand .app-icon {
   filter: none;
@@ -3899,26 +3947,55 @@ a:focus-visible {
 
 /* ── Topbar ───────────────────────────────────────────────────── */
 [data-theme="dark"] .topbar {
-  background: rgba(27, 26, 29, 0.82);
+  background: #1b1a1d;
+}
+
+[data-theme="dark"] .sidebar {
+  background: #1b1a1d;
 }
 
 [data-theme="dark"] .topbar-btn {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="dark"] .topbar-btn:hover {
-  background: #2c2a30;
+  background: #1b1a1d;
 }
 
-[data-theme="dark"] .theme-toggle-pill {
-  background: #232127;
+[data-theme="dark"] .theme-toggle-frame {
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
 }
 
-[data-theme="dark"] .theme-toggle-pill:hover {
-  background: #2c2a30;
+[data-theme="dark"] .theme-toggle-frame:hover {
+  background: #1b1a1d;
 }
+
+[data-theme="dark"] .refresh-pill {
+  background: #060405;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Override global dark .app-icon invert so orange stays orange */
+[data-theme="dark"] .refresh-pill .app-icon {
+  filter: brightness(0) saturate(100%) invert(47%) sepia(76%) saturate(532%) hue-rotate(325deg) brightness(110%);
+}
+
+/* moonFilled and sunFill carry their own colours — don't invert them */
+[data-theme="dark"] .theme-icon-bubble .app-icon {
+  filter: none;
+}
+
+[data-theme="dark"] .theme-icon--inactive {
+  filter: brightness(0) invert(51%);
+}
+
+[data-theme="dark"] .theme-icon--dark-sun {
+  filter: brightness(0) invert(54%) saturate(0%);
+}
+
+
 
 [data-theme="dark"] .notification-dot {
   border-color: #1b1a1d;
@@ -3926,19 +4003,27 @@ a:focus-visible {
 
 /* ── Sidebar ──────────────────────────────────────────────────── */
 [data-theme="dark"] .nav-tooltip {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
 }
 
 [data-theme="dark"] .nav-item:hover {
   background: rgba(255, 255, 255, 0.06);
 }
 
+[data-theme="dark"] .nav-item--icon-only:hover {
+  background: #060405;
+}
+
 [data-theme="dark"] .search-trigger {
-  background: #1b1a1d;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.05);
   color: var(--text-secondary);
+}
+
+[data-theme="dark"] .nav-item.active {
+  background: #060405;
 }
 
 [data-theme="dark"] .kbd {
@@ -3954,6 +4039,11 @@ a:focus-visible {
   border-bottom-color: rgba(255, 255, 255, 0.05);
 }
 
+[data-theme="dark"] .data-table thead tr,
+[data-theme="dark"] .data-table tbody tr:nth-child(even) {
+  background: #060405;
+}
+
 [data-theme="dark"] .metrics-panel {
   background: #1b1a1d;
 }
@@ -3964,8 +4054,16 @@ a:focus-visible {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
+[data-theme="dark"] .button-secondary .app-icon {
+  filter: brightness(0) invert(1);
+}
+
+[data-theme="dark"] .button-primary .app-icon {
+  filter: none;
+}
+
 [data-theme="dark"] .icon-button.small {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
 }
 
@@ -3977,7 +4075,8 @@ a:focus-visible {
 [data-theme="dark"] .sk,
 [data-theme="dark"] .skel-map-fill,
 [data-theme="dark"] .insight-banner--skel {
-  background: linear-gradient(90deg, #2a2930 25%, #323036 50%, #2a2930 75%);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.08) 50%, transparent 75%);
   background-size: 200% 100%;
 }
 
@@ -4021,7 +4120,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .badge-cancelled {
-  background: rgba(255, 255, 255, 0.06);
+  background: #1b1a1d;
   color: rgba(255, 255, 255, 0.4);
 }
 
@@ -4041,7 +4140,7 @@ a:focus-visible {
 
 /* ── Route column ─────────────────────────────────────────────── */
 [data-theme="dark"] .route-col::before {
-  border-left-color: rgba(255, 255, 255, 0.12);
+  border-left-color: #838383;
 }
 
 [data-theme="dark"] .route-dot--upcoming {
@@ -4067,12 +4166,20 @@ a:focus-visible {
 
 /* ── Shipment tabs ────────────────────────────────────────────── */
 [data-theme="dark"] .shipment-tabs {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.06);
 }
 
+[data-theme="dark"] .shipment-tab {
+  background: #060405;
+}
+
+[data-theme="dark"] .shipment-tab.active {
+  background: var(--bg-brand);
+}
+
 [data-theme="dark"] .shipment-filter-btn {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.06);
   color: #fff;
 }
@@ -4126,7 +4233,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .mfd-option--selected {
-  background: #232127;
+  background: #060405;
 }
 
 [data-theme="dark"] .mfd-option--selected:hover,
@@ -4165,8 +4272,13 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .map-popup-header {
-  background: #232127;
+  background: #060405;
   border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .map-popup-vehicle-icon {
+  filter: invert(1) brightness(0.52);
+  opacity: 1;
 }
 
 [data-theme="dark"] .map-popup-vehicle {
@@ -4185,12 +4297,12 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .map-fullscreen-btn {
-  background: rgba(35, 33, 39, 0.95);
+  background: #1b1a1d;
 }
 
 /* ── Date select dropdown (sdd-*) ─────────────────────────────── */
 [data-theme="dark"] .sdd-trigger {
-  background: #1b1a1d;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
 }
 
@@ -4220,7 +4332,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .sdd-option--selected {
-  background: #232127;
+  background: #060405;
 }
 
 [data-theme="dark"] .sdd-option--selected:hover,

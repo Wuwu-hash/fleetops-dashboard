@@ -32,9 +32,9 @@ export function ActiveDriversCard() {
         </button>
       }
     >
-      <div className="driver-list">
-        {isRefreshing ? (
-          SKL_WIDTHS.map((r, i) => (
+      {isRefreshing ? (
+        <div key="skeleton" className="driver-list">
+          {SKL_WIDTHS.map((r, i) => (
             <div key={i} className="driver-item">
               <Sk w={30} h={30} circle />
               <div className="driver-info">
@@ -45,9 +45,11 @@ export function ActiveDriversCard() {
                 <Sk w={130} h={10} />
               </div>
             </div>
-          ))
-        ) : (
-          activeDrivers.map((driver, i) => (
+          ))}
+        </div>
+      ) : (
+        <div key="content" className="driver-list content-appear">
+          {activeDrivers.map((driver, i) => (
             <div key={driver.name} className="driver-item">
               <img
                 src={AVATARS[i % AVATARS.length]}
@@ -75,9 +77,9 @@ export function ActiveDriversCard() {
                 </div>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </DataCard>
   );
 }
