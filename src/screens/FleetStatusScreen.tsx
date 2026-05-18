@@ -259,13 +259,20 @@ export function FleetStatusScreen() {
   const [view,    setView]    = useState<View>("table");
   const [search,  setSearch]  = useState("");
 
-  const start   = (page - 1) * PAGE_SIZE;
-  const visible = fleetEntries.slice(start, start + PAGE_SIZE);
-  const end     = Math.min(start + PAGE_SIZE, TOTAL);
+  const pageSize = view === "cards" ? 6 : PAGE_SIZE;
+  const pages    = Math.ceil(TOTAL / pageSize);
+  const start    = (page - 1) * pageSize;
+  const visible  = fleetEntries.slice(start, start + pageSize);
+  const end      = Math.min(start + pageSize, TOTAL);
 
   function goTo(p: number) {
-    if (p < 1 || p > PAGES) return;
+    if (p < 1 || p > pages) return;
     setPage(p);
+  }
+
+  function switchView(v: View) {
+    setView(v);
+    setPage(1);
   }
 
   return (
@@ -394,7 +401,7 @@ export function FleetStatusScreen() {
             <button
               className={`fs-view-btn${view === "table" ? " fs-view-btn--active" : ""}`}
               type="button"
-              onClick={() => setView("table")}
+              onClick={() => switchView("table")}
               aria-pressed={view === "table"}
             >
               <img
@@ -406,7 +413,7 @@ export function FleetStatusScreen() {
             <button
               className={`fs-view-btn${view === "cards" ? " fs-view-btn--active" : ""}`}
               type="button"
-              onClick={() => setView("cards")}
+              onClick={() => switchView("cards")}
               aria-pressed={view === "cards"}
             >
               <img
@@ -418,7 +425,7 @@ export function FleetStatusScreen() {
             <button
               className={`fs-view-btn${view === "map" ? " fs-view-btn--active" : ""}`}
               type="button"
-              onClick={() => setView("map")}
+              onClick={() => switchView("map")}
               aria-pressed={view === "map"}
             >
               <img src={icons.mapLine} width={16} height={16} alt="" className="app-icon" />
@@ -521,8 +528,8 @@ export function FleetStatusScreen() {
           </table>
         </div>}
 
-        {/* Pagination — table view only */}
-        {view === "table" && <div className="fs-pagination">
+        {/* Pagination */}
+        {view !== "map" && <div className="fs-pagination">
           <span className="fs-pagination-info">
             Showing {start + 1}–{end} of {TOTAL} entries
           </span>
@@ -534,10 +541,10 @@ export function FleetStatusScreen() {
               <ChevronLeft />
             </button>
 
-            {Array.from({ length: PAGES }, (_, i) => i + 1).map(p => {
-              const showPage = p === 1 || p === PAGES || Math.abs(p - page) <= 1;
+            {Array.from({ length: pages }, (_, i) => i + 1).map(p => {
+              const showPage = p === 1 || p === pages || Math.abs(p - page) <= 1;
               const showEllipsisAfter  = p === page - 2 && page - 2 > 1;
-              const showEllipsisBefore = p === page + 2 && page + 2 < PAGES;
+              const showEllipsisBefore = p === page + 2 && page + 2 < pages;
               if (!showPage && !showEllipsisAfter && !showEllipsisBefore) return null;
               if (showEllipsisAfter || showEllipsisBefore) {
                 return <span key={`e-${p}`} className="fs-page-ellipsis">…</span>;
@@ -554,10 +561,10 @@ export function FleetStatusScreen() {
               );
             })}
 
-            <button className="fs-page-btn" onClick={() => goTo(page + 1)} disabled={page === PAGES} aria-label="Next page">
+            <button className="fs-page-btn" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
               <ChevronRight />
             </button>
-            <button className="fs-page-btn" onClick={() => goTo(PAGES)} disabled={page === PAGES} aria-label="Last page">
+            <button className="fs-page-btn" onClick={() => goTo(pages)} disabled={page === pages} aria-label="Last page">
               <ChevronsRight />
             </button>
           </div>
