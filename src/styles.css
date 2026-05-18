@@ -5263,7 +5263,7 @@ a:focus-visible {
 
 .fs-route-dash-line {
   width: 1px;
-  height: 8px;
+  height: 14px;
   margin-left: 2px;
   border-left: 1.5px dashed rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
@@ -5410,6 +5410,10 @@ a:focus-visible {
 .fs-page-btn:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+.fs-page-arrow {
+  background: #fafafa;
 }
 
 .fs-page-btn--active {

@@ -110,7 +110,7 @@ function ServiceStatus({ days }: { days: number }) {
   if (days <= 0) {
     return (
       <span className="fs-service" style={{ color: "#BB2422" }}>
-        <AppIcon name="errorWarningLine" size={12} className="fs-service-icon" />
+        <img src={icons.alertFilled} width={12} height={12} alt="" className="app-icon fs-service-icon" />
         Overdue
       </span>
     );
@@ -534,10 +534,10 @@ export function FleetStatusScreen() {
             Showing {start + 1}–{end} of {TOTAL} entries
           </span>
           <div className="fs-pagination-controls">
-            <button className="fs-page-btn" onClick={() => goTo(1)} disabled={page === 1} aria-label="First page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(1)} disabled={page === 1} aria-label="First page">
               <ChevronsLeft />
             </button>
-            <button className="fs-page-btn" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
               <ChevronLeft />
             </button>
 
@@ -561,10 +561,10 @@ export function FleetStatusScreen() {
               );
             })}
 
-            <button className="fs-page-btn" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
               <ChevronRight />
             </button>
-            <button className="fs-page-btn" onClick={() => goTo(pages)} disabled={page === pages} aria-label="Last page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(pages)} disabled={page === pages} aria-label="Last page">
               <ChevronsRight />
             </button>
           </div>
