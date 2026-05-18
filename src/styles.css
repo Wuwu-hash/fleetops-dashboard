@@ -5203,6 +5203,10 @@ a:focus-visible {
   font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
 }
 
 /* Vehicle cell */
@@ -5224,7 +5228,7 @@ a:focus-visible {
 .fs-plate {
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -5232,7 +5236,8 @@ a:focus-visible {
 .fs-route-cell {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0;
+  align-items: flex-start;
 }
 
 .fs-route-origin,
@@ -5253,6 +5258,14 @@ a:focus-visible {
   height: 6px;
   border-radius: 50%;
   background: var(--color-primary, #ff9256);
+  flex-shrink: 0;
+}
+
+.fs-route-dash-line {
+  width: 1px;
+  height: 8px;
+  margin-left: 2px;
+  border-left: 1.5px dashed rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
 }
 
@@ -5314,16 +5327,9 @@ a:focus-visible {
 }
 
 .fs-fuel-dot {
-  width: 5px;
-  height: 5px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
-}
-
-.fs-fuel-dot--filled {
-  width: 8px;
-  height: 8px;
 }
 
 .fs-fuel-pct {
@@ -5510,6 +5516,10 @@ a:focus-visible {
   color: rgba(255, 255, 255, 0.4);
 }
 
+[data-theme="dark"] .fs-route-dash-line {
+  border-left-color: rgba(255, 255, 255, 0.2);
+}
+
 [data-theme="dark"] .fs-load-bar-bg {
   background: rgba(255, 255, 255, 0.08);
 }
@@ -5581,4 +5591,240 @@ a:focus-visible {
   border-color: rgba(255, 255, 255, 0.08);
   color: #fff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Fleet Status Card View ──────────────────────────────────── */
+.fs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+
+.fs-card {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Card header */
+.fs-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 10px;
+}
+
+.fs-card-vehicle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fs-card-plate {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.04px;
+}
+
+/* Image area */
+.fs-card-image-wrap {
+  position: relative;
+  height: 152px;
+  background: #f7f7f7;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.fs-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fs-card-loadbar-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.fs-card-loadbar-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.3s ease;
+}
+
+.fs-card-more {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Body */
+.fs-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 8px;
+}
+
+.fs-card-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fs-card-driver {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.06px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
+}
+
+.fs-card-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.fs-card-origin {
+  font-size: 12px;
+  color: #ff9256;
+  letter-spacing: -0.06px;
+  white-space: nowrap;
+}
+
+.fs-card-dest {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.4);
+  letter-spacing: -0.04px;
+  white-space: nowrap;
+}
+
+.fs-card-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.04);
+  margin: 0 -8px;
+  align-self: stretch;
+}
+
+/* Stats row */
+.fs-card-stats {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.fs-card-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.fs-card-stat:first-child {
+  align-items: flex-start;
+}
+
+.fs-card-stat-label {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.4);
+  letter-spacing: -0.04px;
+}
+
+.fs-card-stat-value {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.06px;
+}
+
+/* Check-in row */
+.fs-card-checkin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fs-card-checkin-label {
+  color: rgba(0, 0, 0, 0.4);
+  letter-spacing: -0.04px;
+}
+
+.fs-card-checkin-value {
+  color: var(--text-primary);
+  letter-spacing: -0.06px;
+}
+
+/* Dark mode */
+[data-theme="dark"] .fs-card {
+  background: #1b1a1d;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-card-image-wrap {
+  background: #111;
+}
+
+[data-theme="dark"] .fs-card-more {
+  background: #2a2a2e;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-card-plate {
+  color: #fff;
+}
+
+[data-theme="dark"] .fs-card-driver {
+  color: #fff;
+}
+
+[data-theme="dark"] .fs-card-dest {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-card-stat-label {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-card-checkin-label {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-card-checkin-value {
+  color: #fff;
+}
+
+[data-theme="dark"] .fs-card-divider {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-card-loadbar-track {
+  background: rgba(255, 255, 255, 0.1);
 }

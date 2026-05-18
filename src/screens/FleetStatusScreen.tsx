@@ -5,11 +5,39 @@ import { fleetEntries, fsKpis, PAGE_SIZE, type FleetEntry } from "../data/fleetS
 import { icons } from "../lib/icons";
 import { useRefresh } from "../components/DashboardShell";
 
-const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
-const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
-const avatar3 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
-const avatar4 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
-const AVATARS  = [avatar1, avatar2, avatar3, avatar4];
+const avatarF  = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
+const avatarM1 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
+const avatarM2 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
+const avatarM3 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
+const MALE_AVATARS = [avatarM1, avatarM2, avatarM3];
+
+function driverAvatar(entry: FleetEntry): string {
+  if (entry.gender === "F") return avatarF;
+  return MALE_AVATARS[(entry.id - 1) % MALE_AVATARS.length];
+}
+
+// ── Card view images ──────────────────────────────────────────────────────────
+const cardImg = (n: number) =>
+  new URL(`../../assets/Map images fleet status tab/image ${n}.svg`, import.meta.url).href;
+
+const cardImgCar     = cardImg(1);
+const cardImgVan     = cardImg(2);
+const cardImgScooter = cardImg(4);
+const TRUCK_IMGS     = [cardImg(3), cardImg(5), cardImg(6)];
+
+function vehicleCardImage(entry: FleetEntry): string {
+  if (entry.kind === "car")     return cardImgCar;
+  if (entry.kind === "van")     return cardImgVan;
+  if (entry.kind === "scooter") return cardImgScooter;
+  return TRUCK_IMGS[entry.id % 3];
+}
+
+function serviceInfo(days: number): { label: string; color: string } {
+  if (days <= 0)  return { label: "Overdue",          color: "#BB2422" };
+  if (days <= 5)  return { label: `In ${days} days`,  color: "#BB2422" };
+  if (days <= 10) return { label: `In ${days} days`,  color: "#A15A00" };
+  return           { label: `In ${days} days`,         color: "#037847" };
+}
 
 // ── Sparkline ─────────────────────────────────────────────────────────────────
 
@@ -60,13 +88,16 @@ function FuelDots({ pct }: { pct: number }) {
   return (
     <div className="fs-fuel-cell">
       <div className="fs-fuel-dots">
-        {Array.from({ length: 10 }, (_, i) => (
-          <span
-            key={i}
-            className={`fs-fuel-dot${i < filled ? " fs-fuel-dot--filled" : ""}`}
-            style={i < filled ? { background: color } : undefined}
-          />
-        ))}
+        {Array.from({ length: 10 }, (_, i) => {
+          const sz = i < 3 ? 3 : i < 6 ? 4 : 5;
+          return (
+            <span
+              key={i}
+              className={`fs-fuel-dot${i < filled ? " fs-fuel-dot--filled" : ""}`}
+              style={{ width: sz, height: sz, ...(i < filled ? { background: color } : {}) }}
+            />
+          );
+        })}
       </div>
       <span className="fs-fuel-pct" style={{ color }}>{pct}%</span>
     </div>
@@ -136,6 +167,82 @@ function ChevronsRight() {
       <path d="M3 3L6.5 7L3 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M7 3L10.5 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+// ── Fleet Card ────────────────────────────────────────────────────────────────
+
+function FleetCard({ entry }: { entry: FleetEntry }) {
+  const svc  = serviceInfo(entry.serviceDays);
+  const fCol = fuelColor(entry.fuel);
+  const lCol = loadColor(entry.load);
+
+  return (
+    <div className="fs-card">
+      {/* Top header: vehicle ID + status */}
+      <div className="fs-card-header">
+        <div className="fs-card-vehicle">
+          <img src={vehicleIcon(entry.kind)} width={12} height={12} alt="" className="app-icon" />
+          <span className="fs-card-plate">{entry.vehicle}</span>
+        </div>
+        <StatusBadge label={entry.status} />
+      </div>
+
+      {/* Vehicle image area */}
+      <div className="fs-card-image-wrap">
+        <img src={vehicleCardImage(entry)} alt={entry.vehicle} className="fs-card-img" />
+        {/* Load bar at bottom */}
+        <div className="fs-card-loadbar-track">
+          <div
+            className="fs-card-loadbar-fill"
+            style={{ width: `${entry.load}%`, background: lCol }}
+          />
+        </div>
+        {/* ⋯ button */}
+        <button className="fs-card-more" type="button" aria-label="More options">
+          <img src={icons.more2Fill} width={14} height={14} alt="" className="app-icon" />
+        </button>
+      </div>
+
+      {/* Body */}
+      <div className="fs-card-body">
+        {/* Driver + route */}
+        <div className="fs-card-row-main">
+          <span className="fs-card-driver">{entry.driver}</span>
+          <div className="fs-card-route">
+            <span className="fs-card-origin">{entry.origin}</span>
+            <img src={icons.arrowRightLongLine} width={12} height={12} alt="→" className="app-icon" />
+            <span className="fs-card-dest">{entry.destination}</span>
+          </div>
+        </div>
+
+        <div className="fs-card-divider" />
+
+        {/* Stats: fuel / load / service */}
+        <div className="fs-card-stats">
+          <div className="fs-card-stat">
+            <span className="fs-card-stat-label">Fuel</span>
+            <span className="fs-card-stat-value" style={{ color: fCol }}>{entry.fuel}%</span>
+          </div>
+          <div className="fs-card-stat">
+            <span className="fs-card-stat-label">Load</span>
+            <span className="fs-card-stat-value" style={{ color: lCol }}>{entry.load}%</span>
+          </div>
+          <div className="fs-card-stat">
+            <span className="fs-card-stat-label">Service</span>
+            <span className="fs-card-stat-value" style={{ color: svc.color }}>{svc.label}</span>
+          </div>
+        </div>
+
+        <div className="fs-card-divider" />
+
+        {/* Last check in */}
+        <div className="fs-card-checkin-row">
+          <span className="fs-card-checkin-label">Last check in</span>
+          <span className="fs-card-checkin-value">{entry.lastCheckin}</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -290,7 +397,10 @@ export function FleetStatusScreen() {
               onClick={() => setView("table")}
               aria-pressed={view === "table"}
             >
-              <img src={icons.table3Fill} width={14} height={14} alt="" className="app-icon" />
+              <img
+                src={view === "table" ? icons.table3Fill : icons.table3Line}
+                width={14} height={14} alt="" className="app-icon"
+              />
               Table
             </button>
             <button
@@ -299,7 +409,10 @@ export function FleetStatusScreen() {
               onClick={() => setView("cards")}
               aria-pressed={view === "cards"}
             >
-              <img src={icons.layoutGridLine} width={16} height={16} alt="" className="app-icon" />
+              <img
+                src={view === "cards" ? icons.layoutGridFill : icons.layoutGridLine}
+                width={16} height={16} alt="" className="app-icon"
+              />
               Cards
             </button>
             <button
@@ -314,12 +427,21 @@ export function FleetStatusScreen() {
           </div>
         </div>
 
+        {/* Card grid */}
+        {view === "cards" && (
+          <div className="fs-card-grid">
+            {visible.map(entry => (
+              <FleetCard key={entry.id} entry={entry} />
+            ))}
+          </div>
+        )}
+
         {/* Table */}
-        <div className="fs-table-wrap">
+        {view === "table" && <div className="fs-table-wrap">
           <table className="fs-table">
             <thead>
               <tr>
-                <th>Drivers</th>
+                <th style={{ width: 160 }}>Drivers</th>
                 <th>Vehicles</th>
                 <th>Status</th>
                 <th>Location/route</th>
@@ -339,7 +461,7 @@ export function FleetStatusScreen() {
                   <td>
                     <div className="fs-driver-cell">
                       <img
-                        src={AVATARS[(row.id - 1) % 4]}
+                        src={driverAvatar(row)}
                         alt={row.driver}
                         className="fs-driver-avatar"
                       />
@@ -367,6 +489,7 @@ export function FleetStatusScreen() {
                         <span className="fs-route-dot" />
                         {row.origin}
                       </div>
+                      <div className="fs-route-dash-line" />
                       <div className="fs-route-dest">
                         <span className="fs-route-dot-dest" />
                         {row.destination}
@@ -396,10 +519,10 @@ export function FleetStatusScreen() {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
 
-        {/* Pagination */}
-        <div className="fs-pagination">
+        {/* Pagination — table view only */}
+        {view === "table" && <div className="fs-pagination">
           <span className="fs-pagination-info">
             Showing {start + 1}–{end} of {TOTAL} entries
           </span>
@@ -438,7 +561,7 @@ export function FleetStatusScreen() {
               <ChevronsRight />
             </button>
           </div>
-        </div>
+        </div>}
 
       </div>
     </div>

@@ -63,7 +63,9 @@ export const icons = {
   toolLine: icon("tool_line.svg"),
   gasStationLine: icon("gas_station_line.svg"),
   table3Fill: icon("table_3_fill.svg"),
+  table3Line: icon("table_3_line.svg"),
   layoutGridLine: icon("layout_grid_line.svg"),
+  layoutGridFill: icon("layout_grid_filled.svg"),
   dotCircleFill: icon("dot_circle_fill.svg"),
 } as const;
 
