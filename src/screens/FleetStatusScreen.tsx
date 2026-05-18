@@ -1,0 +1,446 @@
+import { useState } from "react";
+import { AppIcon } from "../components/AppIcon";
+import { StatusBadge } from "../components/StatusBadge";
+import { fleetEntries, fsKpis, PAGE_SIZE, type FleetEntry } from "../data/fleetStatus";
+import { icons } from "../lib/icons";
+import { useRefresh } from "../components/DashboardShell";
+
+const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
+const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
+const avatar3 = new URL("../../assets/Avatar on overview/Ellipse 5-2.png", import.meta.url).href;
+const avatar4 = new URL("../../assets/Avatar on overview/Ellipse 5-3.png", import.meta.url).href;
+const AVATARS  = [avatar1, avatar2, avatar3, avatar4];
+
+// ── Sparkline ─────────────────────────────────────────────────────────────────
+
+function Sparkline({ bars }: { bars: readonly number[] }) {
+  return (
+    <div className="fs-sparkline">
+      {bars.map((h, i) => (
+        <div key={i} className="fs-sparkline-bar" style={{ height: h }} />
+      ))}
+    </div>
+  );
+}
+
+// ── Load bar ──────────────────────────────────────────────────────────────────
+
+function loadColor(pct: number) {
+  if (pct >= 70) return "#037847";
+  if (pct >= 40) return "#A15A00";
+  return "#BB2422";
+}
+
+function LoadBar({ pct }: { pct: number }) {
+  const color = loadColor(pct);
+  return (
+    <div className="fs-load-cell">
+      <div className="fs-load-bar-bg">
+        <div
+          className="fs-load-bar-fill"
+          style={{ width: `${pct}%`, background: color }}
+        />
+      </div>
+      <span className="fs-load-pct" style={{ color }}>{pct}%</span>
+    </div>
+  );
+}
+
+// ── Fuel dots ─────────────────────────────────────────────────────────────────
+
+function fuelColor(pct: number) {
+  if (pct >= 70) return "#037847";
+  if (pct >= 33) return "#A15A00";
+  return "#BB2422";
+}
+
+function FuelDots({ pct }: { pct: number }) {
+  const color  = fuelColor(pct);
+  const filled = Math.round(pct / 10);
+  return (
+    <div className="fs-fuel-cell">
+      <div className="fs-fuel-dots">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span
+            key={i}
+            className={`fs-fuel-dot${i < filled ? " fs-fuel-dot--filled" : ""}`}
+            style={i < filled ? { background: color } : undefined}
+          />
+        ))}
+      </div>
+      <span className="fs-fuel-pct" style={{ color }}>{pct}%</span>
+    </div>
+  );
+}
+
+// ── Service status ────────────────────────────────────────────────────────────
+
+function ServiceStatus({ days }: { days: number }) {
+  if (days <= 0) {
+    return (
+      <span className="fs-service" style={{ color: "#BB2422" }}>
+        <AppIcon name="errorWarningLine" size={12} className="fs-service-icon" />
+        Overdue
+      </span>
+    );
+  }
+  return (
+    <span className="fs-service" style={{ color: "#A15A00" }}>
+      In {days} day{days !== 1 ? "s" : ""}
+    </span>
+  );
+}
+
+// ── Vehicle icon ──────────────────────────────────────────────────────────────
+
+function vehicleIcon(kind: FleetEntry["kind"]) {
+  if (kind === "car")     return icons.roadsterLine;
+  if (kind === "scooter") return icons.eBike2Line;
+  return icons.truckLine;
+}
+
+// ── KPI section icon ──────────────────────────────────────────────────────────
+
+function KpiIcon({ icon }: { icon: string }) {
+  const src = icons[icon as keyof typeof icons] ?? icons.roadLine;
+  return <img src={src} width={14} height={14} alt="" className="app-icon fs-kpi-icon" />;
+}
+
+// ── Pagination arrows ─────────────────────────────────────────────────────────
+
+function ChevronLeft() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M8.5 3L5 7L8.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function ChevronRight() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M5.5 3L9 7L5.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function ChevronsLeft() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M7 3L3.5 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 3L7.5 7L11 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function ChevronsRight() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M3 3L6.5 7L3 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7 3L10.5 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ── Main screen ───────────────────────────────────────────────────────────────
+
+const TOTAL   = fleetEntries.length;
+const PAGES   = Math.ceil(TOTAL / PAGE_SIZE);
+
+type View = "table" | "cards" | "map";
+
+export function FleetStatusScreen() {
+  const { triggerRefresh } = useRefresh();
+  const [page,    setPage]    = useState(1);
+  const [view,    setView]    = useState<View>("table");
+  const [search,  setSearch]  = useState("");
+
+  const start   = (page - 1) * PAGE_SIZE;
+  const visible = fleetEntries.slice(start, start + PAGE_SIZE);
+  const end     = Math.min(start + PAGE_SIZE, TOTAL);
+
+  function goTo(p: number) {
+    if (p < 1 || p > PAGES) return;
+    setPage(p);
+  }
+
+  return (
+    <div className="fleet-status-screen">
+
+      {/* ── Header ── */}
+      <div className="fs-header">
+        <div className="fs-header-copy">
+          <h1 className="fs-heading">
+            You have <strong>64</strong> vehicles across <strong>4</strong> zones
+          </h1>
+          <div className="insight-banner">
+            <div className="insight-label">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8.16676 3.64033C8.36217 3.64033 8.50976 3.72258 8.62001 3.83983C8.79792 4.02883 8.87317 4.30708 8.98401 4.53749C9.55216 5.72059 10.4491 6.71496 11.5676 7.40166L11.8208 7.55158C12.05 7.69099 12.2495 7.85374 12.2501 8.16583C12.2507 8.59283 11.8791 8.74099 11.5676 8.93174C10.4491 9.61847 9.55219 10.6128 8.98401 11.7959C8.87317 12.0269 8.79734 12.3052 8.62001 12.4942C8.51034 12.6114 8.36217 12.6937 8.16676 12.6937C7.97134 12.6937 7.82317 12.6114 7.71351 12.4942C7.61084 12.3851 7.54317 12.248 7.48309 12.108L7.39559 11.898C7.38097 11.8638 7.36561 11.83 7.34951 11.7965C6.78135 10.6134 5.88439 9.61902 4.76592 8.93233L4.57867 8.82091C4.32609 8.66924 4.08284 8.49658 4.08342 8.16583C4.08459 7.73999 4.45501 7.59299 4.76592 7.40224C5.88439 6.71554 6.78135 5.72117 7.34951 4.53808C7.46034 4.30708 7.53617 4.02883 7.71351 3.83983C7.82317 3.72316 7.97134 3.64033 8.16676 3.64033ZM3.93584 3.39824C4.02276 3.50499 4.07467 3.62574 4.13417 3.74883C4.29401 4.08133 4.53551 4.36716 4.83476 4.57833L4.95026 4.65416C5.44959 4.96041 5.46826 5.47666 5.02026 5.79983L4.95026 5.84649C4.59668 6.06351 4.31314 6.37783 4.13359 6.75183L4.06709 6.89299C4.01051 7.00966 3.94459 7.12108 3.83026 7.19516C3.64651 7.31299 3.35367 7.31299 3.16992 7.19516C3.01534 7.09599 2.94242 6.91049 2.86659 6.75183C2.68701 6.37785 2.40347 6.06354 2.04992 5.84649C1.94609 5.78233 1.84692 5.72224 1.76117 5.63241C1.67733 5.52243 1.63197 5.38794 1.63208 5.24964C1.63219 5.11135 1.67775 4.97693 1.76176 4.86708C1.84926 4.77608 1.94259 4.72008 2.05051 4.65416C2.40386 4.43705 2.68719 4.12274 2.86659 3.74883C2.92726 3.62283 2.97567 3.50733 3.06492 3.39883C3.18154 3.28547 3.33775 3.22206 3.50038 3.22206C3.66301 3.22206 3.81923 3.28547 3.93584 3.39883V3.39824ZM5.83342 1.16699C5.98813 1.16699 6.1365 1.22845 6.2459 1.33785C6.3553 1.44724 6.41676 1.59562 6.41676 1.75033C6.57147 1.75033 6.71984 1.81178 6.82923 1.92118C6.93863 2.03058 7.00009 2.17895 7.00009 2.33366C7.00009 2.48837 6.93863 2.63674 6.82923 2.74614C6.71984 2.85553 6.57147 2.91699 6.41676 2.91699C6.41676 3.0717 6.3553 3.22007 6.2459 3.32947C6.1365 3.43887 5.98813 3.50033 5.83342 3.50033C5.67871 3.50033 5.53034 3.43887 5.42094 3.32947C5.31155 3.22007 5.25009 3.0717 5.25009 2.91699C5.09538 2.91699 4.94701 2.85553 4.83761 2.74614C4.72821 2.63674 4.66676 2.48837 4.66676 2.33366C4.66676 2.17895 4.72821 2.03058 4.83761 1.92118C4.94701 1.81178 5.09538 1.75033 5.25009 1.75033C5.25009 1.59562 5.31155 1.44724 5.42094 1.33785C5.53034 1.22845 5.67871 1.16699 5.83342 1.16699Z" fill="currentColor"/>
+              </svg>
+              <span>Op AI:</span>
+            </div>
+            <p>
+              TRK-008 is overdue for service by 2 days and TRK-029 needs an oil change within 3 days,
+              dispatching either risks a breakdown.
+            </p>
+          </div>
+        </div>
+        <div className="fs-header-actions">
+          <button className="button button-secondary" type="button">
+            <AppIcon name="upload2Fill" size={14} />
+            <span>Export report</span>
+          </button>
+          <button className="button button-primary" type="button">
+            <AppIcon name="addLine" size={14} />
+            <span>Add vehicle</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── KPI strip ── */}
+      <div className="card fs-kpi-card">
+        <div className="fs-kpi-inner">
+          {fsKpis.map((kpi, i) => {
+            const [primary, secondary] = kpi.value.includes("/")
+              ? kpi.value.split("/").map(s => s.trim())
+              : [kpi.value, null];
+            return (
+              <>
+                <div key={kpi.key} className="fs-kpi-section">
+                  <div className="fs-kpi-label-row">
+                    <span className="fs-kpi-label">
+                      <KpiIcon icon={kpi.icon} />
+                      {kpi.label}
+                    </span>
+                    <button className="icon-ghost fs-kpi-more" aria-label={`${kpi.label} details`}>
+                      <AppIcon name="more2Fill" size={14} />
+                    </button>
+                  </div>
+                  <div className="fs-kpi-body">
+                    <div className="fs-kpi-value">
+                      {primary}
+                      {secondary && <span className="fs-kpi-value-secondary"> / {secondary}</span>}
+                    </div>
+                    <div className="fs-kpi-bottom">
+                      <Sparkline bars={kpi.bars} />
+                      <div className="fs-kpi-footer">
+                        <span>{kpi.note}</span>
+                        <span className="fs-delta">{kpi.delta}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {i < fsKpis.length - 1 && <div key={`div-${i}`} className="fs-kpi-divider" />}
+              </>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Main table card ── */}
+      <div className="card fs-main-card">
+
+        {/* Filter bar */}
+        <div className="fs-filter-bar">
+          <div className="fs-filter-left">
+            {/* Search */}
+            <div className="fs-search">
+              <img src={icons.searchLine} width={16} height={16} alt="" className="app-icon fs-search-icon" />
+              <input
+                className="fs-search-input"
+                type="text"
+                placeholder="Search vehicle, driver, plate, zone.."
+                value={search}
+                onChange={e => { setSearch(e.target.value); setPage(1); }}
+              />
+            </div>
+
+            {/* Today */}
+            <button className="fs-filter-btn" type="button">
+              <img src={icons.calendarEventLine} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
+              Today
+              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
+            </button>
+
+            {/* Type */}
+            <button className="fs-filter-btn" type="button">
+              <img src={icons.truckFill1} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
+              Type
+              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
+            </button>
+
+            {/* Region */}
+            <button className="fs-filter-btn" type="button">
+              <img src={icons.locationLine} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
+              Region
+              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
+            </button>
+
+            {/* Status */}
+            <button className="fs-filter-btn" type="button">
+              <img src={icons.dotCircleFill} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
+              Status:
+              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
+            </button>
+          </div>
+
+          {/* View toggle */}
+          <div className="fs-view-toggle">
+            <button
+              className={`fs-view-btn${view === "table" ? " fs-view-btn--active" : ""}`}
+              type="button"
+              onClick={() => setView("table")}
+              aria-pressed={view === "table"}
+            >
+              <img src={icons.table3Fill} width={14} height={14} alt="" className="app-icon" />
+              Table
+            </button>
+            <button
+              className={`fs-view-btn${view === "cards" ? " fs-view-btn--active" : ""}`}
+              type="button"
+              onClick={() => setView("cards")}
+              aria-pressed={view === "cards"}
+            >
+              <img src={icons.layoutGridLine} width={16} height={16} alt="" className="app-icon" />
+              Cards
+            </button>
+            <button
+              className={`fs-view-btn${view === "map" ? " fs-view-btn--active" : ""}`}
+              type="button"
+              onClick={() => setView("map")}
+              aria-pressed={view === "map"}
+            >
+              <img src={icons.mapLine} width={16} height={16} alt="" className="app-icon" />
+              Map
+            </button>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="fs-table-wrap">
+          <table className="fs-table">
+            <thead>
+              <tr>
+                <th>Drivers</th>
+                <th>Vehicles</th>
+                <th>Status</th>
+                <th>Location/route</th>
+                <th>Load</th>
+                <th>Last check in</th>
+                <th>Fuel</th>
+                <th>Service</th>
+                <th className="fs-th-action">
+                  <img src={icons.more2Fill} width={14} height={14} alt="" className="app-icon" style={{ opacity: 0 }} />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row, i) => (
+                <tr key={row.id}>
+                  {/* Driver */}
+                  <td>
+                    <div className="fs-driver-cell">
+                      <img
+                        src={AVATARS[(row.id - 1) % 4]}
+                        alt={row.driver}
+                        className="fs-driver-avatar"
+                      />
+                      <span className="fs-driver-name">{row.driver}</span>
+                    </div>
+                  </td>
+
+                  {/* Vehicle */}
+                  <td>
+                    <div className="fs-vehicle-cell">
+                      <img src={vehicleIcon(row.kind)} width={12} height={12} alt="" className="app-icon fs-vehicle-icon" />
+                      <span className="fs-plate">{row.vehicle}</span>
+                    </div>
+                  </td>
+
+                  {/* Status */}
+                  <td>
+                    <StatusBadge label={row.status} />
+                  </td>
+
+                  {/* Route */}
+                  <td>
+                    <div className="fs-route-cell">
+                      <div className="fs-route-origin">
+                        <span className="fs-route-dot" />
+                        {row.origin}
+                      </div>
+                      <div className="fs-route-dest">
+                        <span className="fs-route-dot-dest" />
+                        {row.destination}
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Load */}
+                  <td><LoadBar pct={row.load} /></td>
+
+                  {/* Last check in */}
+                  <td className="fs-checkin">{row.lastCheckin}</td>
+
+                  {/* Fuel */}
+                  <td><FuelDots pct={row.fuel} /></td>
+
+                  {/* Service */}
+                  <td><ServiceStatus days={row.serviceDays} /></td>
+
+                  {/* Action */}
+                  <td className="fs-action-cell">
+                    <button className="icon-ghost fs-row-more" type="button" aria-label="More options">
+                      <AppIcon name="more2Fill" size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="fs-pagination">
+          <span className="fs-pagination-info">
+            Showing {start + 1}–{end} of {TOTAL} entries
+          </span>
+          <div className="fs-pagination-controls">
+            <button className="fs-page-btn" onClick={() => goTo(1)} disabled={page === 1} aria-label="First page">
+              <ChevronsLeft />
+            </button>
+            <button className="fs-page-btn" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
+              <ChevronLeft />
+            </button>
+
+            {Array.from({ length: PAGES }, (_, i) => i + 1).map(p => {
+              const showPage = p === 1 || p === PAGES || Math.abs(p - page) <= 1;
+              const showEllipsisAfter  = p === page - 2 && page - 2 > 1;
+              const showEllipsisBefore = p === page + 2 && page + 2 < PAGES;
+              if (!showPage && !showEllipsisAfter && !showEllipsisBefore) return null;
+              if (showEllipsisAfter || showEllipsisBefore) {
+                return <span key={`e-${p}`} className="fs-page-ellipsis">…</span>;
+              }
+              return (
+                <button
+                  key={p}
+                  className={`fs-page-btn${page === p ? " fs-page-btn--active" : ""}`}
+                  onClick={() => goTo(p)}
+                  aria-current={page === p ? "page" : undefined}
+                >
+                  {p}
+                </button>
+              );
+            })}
+
+            <button className="fs-page-btn" onClick={() => goTo(page + 1)} disabled={page === PAGES} aria-label="Next page">
+              <ChevronRight />
+            </button>
+            <button className="fs-page-btn" onClick={() => goTo(PAGES)} disabled={page === PAGES} aria-label="Last page">
+              <ChevronsRight />
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

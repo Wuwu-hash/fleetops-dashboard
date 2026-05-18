@@ -15,52 +15,48 @@ export function TopBar({ currentPage }: TopBarProps) {
       <div className="topbar-title">{currentPage}</div>
 
       <div className="topbar-actions">
-        {/* Refresh cluster */}
-        <div className="refresh-cluster">
+        {/* Refresh — pill when refreshing, icon-button when idle */}
+        {isRefreshing ? (
+          <div className="refresh-pill" aria-live="polite">
+            <AppIcon name="refreshLine" size={16} className="icon-spinning" />
+            <span>Refreshing</span>
+          </div>
+        ) : (
           <button
-            className={`topbar-btn${isRefreshing ? " topbar-btn--refreshing" : ""}`}
+            className="topbar-btn"
             type="button"
             aria-label="Refresh data"
             onClick={triggerRefresh}
-            disabled={isRefreshing}
           >
-            <AppIcon
-              name="refreshLine"
-              size={16}
-              className={isRefreshing ? "icon-spinning icon-spinning--orange" : ""}
-            />
+            <AppIcon name="refreshLine" size={16} />
           </button>
+        )}
 
-          {isRefreshing && (
-            <span className="refreshing-label" aria-live="polite">
-              Refreshing...
+        {/* Theme toggle — single frame, click anywhere to switch */}
+        <button
+          className="theme-toggle-frame"
+          type="button"
+          aria-label="Toggle theme"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        >
+          {/* Moon — always left */}
+          {theme === "dark" ? (
+            <span className="theme-icon-bubble">
+              <AppIcon name="moonFilled" size={16} />
             </span>
+          ) : (
+            <AppIcon name="moonLine" size={16} className="theme-icon--inactive" />
           )}
-        </div>
 
-        {/* Theme toggle pill */}
-        <div className="theme-toggle-pill" role="group" aria-label="Theme">
-          <button
-            className={`theme-toggle-btn${theme === "dark" ? " theme-toggle-btn--active" : ""}`}
-            type="button"
-            aria-label="Dark mode"
-            aria-pressed={theme === "dark"}
-            onClick={() => setTheme("dark")}
-          >
-            <AppIcon name="moonFilled" size={12} />
-          </button>
-          <button
-            className={`theme-toggle-btn${theme === "light" ? " theme-toggle-btn--active" : ""}`}
-            type="button"
-            aria-label="Light mode"
-            aria-pressed={theme === "light"}
-            onClick={() => setTheme("light")}
-          >
-            <AppIcon name="sunFill" size={12} />
-          </button>
-        </div>
+          {/* Sun — always right */}
+          {theme === "dark" ? (
+            <AppIcon name="sunLine" size={16} className="theme-icon--dark-sun" />
+          ) : (
+            <AppIcon name="sunFill" size={20} />
+          )}
+        </button>
 
-        {/* Notification */}
+        {/* Notifications */}
         <button
           className="topbar-btn"
           type="button"

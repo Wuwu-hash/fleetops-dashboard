@@ -4,6 +4,7 @@ const icon = (file: string) =>
 export const icons = {
   logoVector: icon("Vector.svg"),
   overviewFill: icon("Overview fill.svg"),
+  overviewLine: icon("Overview line.svg"),
   truckFill: icon("truck-fill.svg"),
   truckFillBlack: icon("truck-fill black stroke.svg"),
   groupLine: icon("group-line.svg"),
@@ -22,6 +23,7 @@ export const icons = {
   moonLine: icon("moon-line.svg"),
   moonFilled: icon("moon_filled.svg"),
   sunFill: icon("sun-fill.svg"),
+  sunLine: icon("sun_regular.svg"),
   darkMapPng: new URL("../../assets/icons/Dark mode map.png", import.meta.url).href,
   notification4Fill: icon("notification-4-line.svg"),
   skipForwardMiniFill: icon("skip-forward-mini-fill.svg"),
@@ -56,6 +58,13 @@ export const icons = {
   upload3Filled: icon("upload_3_filled.svg"),
   pdfFilled: icon("pdf_filled.svg"),
   pic2Filled: icon("pic_2_filled.svg"),
+  roadLine: icon("road_line.svg"),
+  timeDurationLine: icon("time_duration_line.svg"),
+  toolLine: icon("tool_line.svg"),
+  gasStationLine: icon("gas_station_line.svg"),
+  table3Fill: icon("table_3_fill.svg"),
+  layoutGridLine: icon("layout_grid_line.svg"),
+  dotCircleFill: icon("dot_circle_fill.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;

@@ -13,6 +13,9 @@ import { ExportReportModal } from "./ExportReportModal";
 import { CustomizeModal } from "./CustomizeModal";
 import { Toast } from "./Toast";
 
+export const NavigationContext = createContext<(page: string) => void>(() => {});
+export const useNavigate       = () => useContext(NavigationContext);
+
 export const AddNewContext    = createContext<() => void>(() => {});
 export const ExportContext    = createContext<() => void>(() => {});
 export const CustomizeContext = createContext<() => void>(() => {});
@@ -34,17 +37,16 @@ export const useRefresh       = () => useContext(RefreshContext);
 export const useTheme         = () => useContext(ThemeContext);
 
 function getInitialTheme(): "light" | "dark" {
-  const saved = localStorage.getItem("fleetops-theme");
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return (localStorage.getItem("fleetops-theme") as "light" | "dark") ?? "light";
 }
 
 type DashboardShellProps = {
   currentPage: string;
+  navigate: (page: string) => void;
   children: ReactNode;
 };
 
-export function DashboardShell({ currentPage, children }: DashboardShellProps) {
+export function DashboardShell({ currentPage, navigate, children }: DashboardShellProps) {
   const [theme, setThemeState] = useState<"light" | "dark">(getInitialTheme);
 
   const setTheme = useCallback((t: "light" | "dark") => {
@@ -83,6 +85,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
+    <NavigationContext.Provider value={navigate}>
     <RefreshContext.Provider value={{ isRefreshing, triggerRefresh }}>
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
@@ -191,6 +194,7 @@ export function DashboardShell({ currentPage, children }: DashboardShellProps) {
     </ExportContext.Provider>
     </AddNewContext.Provider>
     </RefreshContext.Provider>
+    </NavigationContext.Provider>
     </ThemeContext.Provider>
   );
 }
