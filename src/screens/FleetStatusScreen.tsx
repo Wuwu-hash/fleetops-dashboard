@@ -428,7 +428,10 @@ export function FleetStatusScreen() {
               onClick={() => switchView("map")}
               aria-pressed={view === "map"}
             >
-              <img src={icons.mapLine} width={16} height={16} alt="" className="app-icon" />
+              <img
+                src={view === "map" ? icons.mapFilled : icons.mapLineSolid}
+                width={16} height={16} alt="" className="app-icon"
+              />
               Map
             </button>
           </div>

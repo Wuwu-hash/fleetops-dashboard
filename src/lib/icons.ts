@@ -68,6 +68,8 @@ export const icons = {
   layoutGridFill: icon("layout_grid_filled.svg"),
   dotCircleFill: icon("dot_circle_fill.svg"),
   alertFilled: icon("alert_filled.svg"),
+  mapFilled: icon("map_filled.svg"),
+  mapLineSolid: icon("map_line.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;
