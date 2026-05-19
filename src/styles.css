@@ -5129,7 +5129,12 @@ a:focus-visible {
   border: 1px solid rgba(18, 18, 18, 0.05);
 }
 
+.fs-view-btn .app-icon {
+  opacity: 0.4;
+}
+
 .fs-view-btn--active .app-icon {
+  opacity: 1;
   filter: brightness(0) invert(1);
 }
 
