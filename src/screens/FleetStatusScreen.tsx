@@ -406,7 +406,7 @@ export function FleetStatusScreen() {
             >
               <img
                 src={view === "table" ? icons.table3Fill : icons.table3Line}
-                width={14} height={14} alt="" className="app-icon"
+                width={16} height={16} alt="" className="app-icon"
               />
               Table
             </button>
