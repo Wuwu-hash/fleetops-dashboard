@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AppIcon } from "../components/AppIcon";
 import { StatusBadge } from "../components/StatusBadge";
 import { fleetEntries, fsKpis, PAGE_SIZE, type FleetEntry } from "../data/fleetStatus";
 import { icons } from "../lib/icons";
-import { useRefresh } from "../components/DashboardShell";
+import { useRefresh, useTheme, useAddVehicle } from "../components/DashboardShell";
+import { MapFilterDropdown } from "../components/MapFilterDropdown";
+
+const mapBgLight = new URL("../../assets/icons/Map.png",           import.meta.url).href;
+const mapBgDark  = new URL("../../assets/icons/Dark mode map.png", import.meta.url).href;
 
 const avatarF  = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
 const avatarM1 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
@@ -17,19 +21,57 @@ function driverAvatar(entry: FleetEntry): string {
 }
 
 // ── Card view images ──────────────────────────────────────────────────────────
-const cardImg = (n: number) =>
+const cardImg   = (n: number) =>
   new URL(`../../assets/Map images fleet status tab/image ${n}.svg`, import.meta.url).href;
+const cardImgNoBg = (n: number) =>
+  new URL(`../../assets/images no bg/image ${n}.svg`, import.meta.url).href;
 
-const cardImgCar     = cardImg(1);
-const cardImgVan     = cardImg(2);
-const cardImgScooter = cardImg(4);
-const TRUCK_IMGS     = [cardImg(3), cardImg(5), cardImg(6)];
+const CARD_IMGS      = [1,2,3,4,5,6].map(cardImg);
+const CARD_IMGS_NOBG = [1,2,3,4,5,6].map(cardImgNoBg);
 
-function vehicleCardImage(entry: FleetEntry): string {
-  if (entry.kind === "car")     return cardImgCar;
-  if (entry.kind === "van")     return cardImgVan;
-  if (entry.kind === "scooter") return cardImgScooter;
-  return TRUCK_IMGS[entry.id % 3];
+// ── Filter options ─────────────────────────────────────────────────────────────
+const DATE_OPTIONS = [
+  { value: "today",        label: "Today" },
+  { value: "yesterday",    label: "Yesterday" },
+  { value: "last-7-days",  label: "Last 7 days" },
+  { value: "last-30-days", label: "Last 30 days" },
+  { value: "custom-range", label: "Custom range" },
+];
+
+const TYPE_OPTIONS = [
+  { value: "all",     label: "All" },
+  { value: "car",     label: "Car" },
+  { value: "van",     label: "Van" },
+  { value: "truck",   label: "Truck" },
+  { value: "scooter", label: "Scooter" },
+];
+
+const REGION_OPTIONS = [
+  { value: "all",     label: "All regions" },
+  { value: "lagos",   label: "Lagos" },
+  { value: "kano",    label: "Kano" },
+  { value: "rivers",  label: "Rivers" },
+  { value: "benue",   label: "Benue" },
+  { value: "kogi",    label: "Kogi" },
+  { value: "yobe",    label: "Yobe" },
+  { value: "ogun",    label: "Ogun" },
+  { value: "osun",    label: "Osun" },
+  { value: "gombe",   label: "Gombe" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "all",        label: "All" },
+  { value: "in-transit", label: "In transit" },
+  { value: "delayed",    label: "Delayed" },
+  { value: "idle",       label: "Idle" },
+  { value: "upcoming",   label: "Upcoming" },
+];
+
+function vehicleCardIndex(entry: FleetEntry): number {
+  if (entry.kind === "car")     return 0; // image 1
+  if (entry.kind === "van")     return 1; // image 2
+  if (entry.kind === "scooter") return 3; // image 4
+  return [2, 4, 5][entry.id % 3];        // images 3,5,6
 }
 
 function serviceInfo(days: number): { label: string; color: string } {
@@ -173,6 +215,7 @@ function ChevronsRight() {
 // ── Fleet Card ────────────────────────────────────────────────────────────────
 
 function FleetCard({ entry }: { entry: FleetEntry }) {
+  const { theme } = useTheme();
   const svc  = serviceInfo(entry.serviceDays);
   const fCol = fuelColor(entry.fuel);
   const lCol = loadColor(entry.load);
@@ -190,7 +233,11 @@ function FleetCard({ entry }: { entry: FleetEntry }) {
 
       {/* Vehicle image area */}
       <div className="fs-card-image-wrap">
-        <img src={vehicleCardImage(entry)} alt={entry.vehicle} className="fs-card-img" />
+        <img
+          src={(theme === "dark" ? CARD_IMGS_NOBG : CARD_IMGS)[vehicleCardIndex(entry)]}
+          alt={entry.vehicle}
+          className="fs-card-img"
+        />
         {/* Load bar at bottom */}
         <div className="fs-card-loadbar-track">
           <div
@@ -246,6 +293,247 @@ function FleetCard({ entry }: { entry: FleetEntry }) {
   );
 }
 
+// ── Map view ──────────────────────────────────────────────────────────────────
+
+const MAP_PINS: { id: number; x: number; y: number }[] = [
+  { id:  1, x: 18, y: 68 },
+  { id:  2, x: 40, y: 42 },
+  { id:  3, x: 58, y: 74 },
+  { id:  4, x: 22, y: 60 },
+  { id:  5, x: 46, y: 17 },
+  { id:  6, x: 50, y: 70 },
+  { id:  7, x: 14, y: 21 },
+  { id:  8, x: 63, y: 56 },
+  { id:  9, x: 37, y: 50 },
+  { id: 10, x: 26, y: 76 },
+  { id: 11, x: 38, y: 28 },
+  { id: 12, x: 74, y: 66 },
+  { id: 13, x: 28, y: 47 },
+  { id: 14, x: 55, y: 63 },
+  { id: 15, x: 68, y: 72 },
+];
+
+function pinColor(status: string): string {
+  if (status === "In transit") return "#0ab86d";
+  if (status === "Delayed")    return "#fd514e";
+  if (status === "On break")   return "#3B82F6";
+  return "#ebac5b";
+}
+
+function statusTextColor(status: string): string {
+  if (status === "In transit") return "#037847";
+  if (status === "Delayed")    return "#bb2422";
+  return "#a15a00";
+}
+
+const STATUS_BADGE_FS: Record<string, string> = {
+  "In transit": "badge-success",
+  "Delayed":    "badge-danger",
+  "Idle":       "badge-neutral",
+  "Upcoming":   "badge-upcoming",
+  "On break":   "badge-blue",
+};
+
+function FleetMapView() {
+  const { theme } = useTheme();
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [hoveredPin, setHoveredPin] = useState<{ entry: FleetEntry; x: number; y: number } | null>(null);
+  const cardRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    if (selectedId !== null) {
+      cardRefs.current[selectedId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [selectedId]);
+
+  function selectVehicle(id: number) {
+    setSelectedId(id);
+  }
+
+  const flipAbove = hoveredPin ? hoveredPin.y > 50 : false;
+
+  return (
+    <div className="fs-map-wrap">
+
+      {/* Left: map */}
+      <div className="fs-map-area">
+        <img src={theme === "dark" ? mapBgDark : mapBgLight} alt="Fleet map" className="fs-map-bg" />
+
+        {/* Vehicle pins */}
+        {MAP_PINS.map(pin => {
+          const entry = fleetEntries.find(e => e.id === pin.id);
+          if (!entry) return null;
+          const color = pinColor(entry.status);
+          const isSel = selectedId !== null && entry.id === selectedId;
+          return (
+            <button
+              key={pin.id}
+              className={`fs-map-pin${isSel ? " fs-map-pin--selected" : ""}`}
+              style={{ left: `${pin.x}%`, top: `${pin.y}%`, background: color }}
+              onClick={() => selectVehicle(entry.id)}
+              onMouseEnter={() => setHoveredPin({ entry, x: pin.x, y: pin.y })}
+              onMouseLeave={() => setHoveredPin(null)}
+              aria-label={entry.vehicle}
+              type="button"
+            >
+              {isSel && <span className="fs-map-pin-ring" style={{ borderColor: color }} />}
+              <img src={vehicleIcon(entry.kind)} width={14} height={14} alt="" className="app-icon fs-map-pin-icon" />
+            </button>
+          );
+        })}
+
+        {/* Hover tooltip */}
+        {hoveredPin && (
+          <div
+            className={`map-popup ${flipAbove ? "map-popup--above" : "map-popup--below"}`}
+            style={{ left: `${hoveredPin.x}%`, top: `${hoveredPin.y}%` }}
+          >
+            <div className="map-popup-header">
+              <div className="map-popup-vehicle">
+                <img src={vehicleIcon(hoveredPin.entry.kind)} alt="" className="map-popup-vehicle-icon" />
+                <span>{hoveredPin.entry.vehicle}</span>
+              </div>
+              <span className={`badge ${STATUS_BADGE_FS[hoveredPin.entry.status] ?? "badge--amber"}`}>
+                {hoveredPin.entry.status}
+              </span>
+            </div>
+            <div className="map-popup-rows">
+              <div className="map-popup-row">
+                <span>Driver</span>
+                <div className="map-popup-driver">
+                  <img src={driverAvatar(hoveredPin.entry)} alt={hoveredPin.entry.driver} className="map-popup-avatar" />
+                  <span>{hoveredPin.entry.driver}</span>
+                </div>
+              </div>
+              <div className="map-popup-row">
+                <span>Load</span>
+                <span style={{ color: loadColor(hoveredPin.entry.load) }}>{hoveredPin.entry.load}%</span>
+              </div>
+              <div className="map-popup-row">
+                <span>Last check in</span>
+                <span>{hoveredPin.entry.lastCheckin}</span>
+              </div>
+              <div className="map-popup-row">
+                <span>Fuel</span>
+                <span style={{ color: fuelColor(hoveredPin.entry.fuel) }}>{hoveredPin.entry.fuel}%</span>
+              </div>
+              <div className="map-popup-row">
+                <span>Service</span>
+                <span style={{ color: hoveredPin.entry.serviceDays <= 0 ? "#bb2422" : "inherit" }}>
+                  {hoveredPin.entry.serviceDays <= 0
+                    ? `${Math.abs(hoveredPin.entry.serviceDays)}d overdue`
+                    : `${hoveredPin.entry.serviceDays}d`}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Legend */}
+        <div className="fs-map-legend">
+          {([
+            { label: "In transit", color: "#0ab86d" },
+            { label: "Delayed",    color: "#fd514e" },
+            { label: "Idle",       color: "#ebac5b" },
+            { label: "On break",   color: "#3B82F6" },
+          ] as const).map(({ label, color }) => (
+            <div key={label} className="fs-map-legend-chip">
+              <span className="fs-map-legend-dot" style={{ background: color }} />
+              {label}
+            </div>
+          ))}
+        </div>
+
+        {/* Zoom */}
+        <div className="fs-map-zoom">
+          <button className="fs-map-zoom-btn" type="button" aria-label="Zoom in">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button className="fs-map-zoom-btn" type="button" aria-label="Zoom out">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2.5 7H11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Right: sidebar */}
+      <div className="fs-map-sidebar">
+
+        {/* "All vehicles" header card */}
+        <div className="fs-map-allveh">
+          <span className="fs-map-allveh-label">All vehicles</span>
+        </div>
+
+        {/* Scrollable vehicle cards */}
+        <div className="fs-map-sidebar-list">
+          {fleetEntries.map(entry => {
+            const isSel   = selectedId !== null && entry.id === selectedId;
+            const idColor = statusTextColor(entry.status);
+            const svc     = serviceInfo(entry.serviceDays);
+            return (
+              <button
+                key={entry.id}
+                ref={el => { cardRefs.current[entry.id] = el; }}
+                className={`fs-map-vcard${isSel ? " fs-map-vcard--selected" : ""}`}
+                type="button"
+                onClick={() => selectVehicle(entry.id)}
+              >
+                {/* Header: icon + vehicle ID */}
+                <div className="fs-map-vcard-header">
+                  <div className="fs-map-vcard-id">
+                    <img src={vehicleIcon(entry.kind)} width={12} height={12} alt="" className="app-icon" style={{ opacity: 0.4 }} />
+                    <span>{entry.vehicle}</span>
+                  </div>
+                </div>
+
+                {/* Body */}
+                <div className="fs-map-vcard-body">
+                  {/* Driver name + route on same row */}
+                  <div className="fs-map-vcard-row">
+                    <span className="fs-map-vcard-driver">{entry.driver}</span>
+                    <div className="fs-map-vcard-route">
+                      <span className="fs-map-vcard-origin">{entry.origin}</span>
+                      <img src={icons.arrowRightLongLine} width={10} height={10} alt="→" className="app-icon fs-map-arrow" />
+                      <span className="fs-map-vcard-dest">{entry.destination}</span>
+                    </div>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="fs-map-vcard-divider" />
+
+                  {/* Stats */}
+                  <div className="fs-map-vcard-stats">
+                    <div className="fs-map-vcard-stat">
+                      <span className="fs-map-vcard-stat-l">Fuel</span>
+                      <span className="fs-map-vcard-stat-v" style={{ color: fuelColor(entry.fuel) }}>{entry.fuel}%</span>
+                    </div>
+                    <div className="fs-map-vcard-stat">
+                      <span className="fs-map-vcard-stat-l">Load</span>
+                      <span className="fs-map-vcard-stat-v" style={{ color: loadColor(entry.load) }}>{entry.load}%</span>
+                    </div>
+                    <div className="fs-map-vcard-stat">
+                      <span className="fs-map-vcard-stat-l">Service</span>
+                      <span className="fs-map-vcard-stat-v" style={{ color: svc.color }}>{svc.label}</span>
+                    </div>
+                    <div className="fs-map-vcard-stat">
+                      <span className="fs-map-vcard-stat-l">Last check in</span>
+                      <span className="fs-map-vcard-stat-v">{entry.lastCheckin}</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 const TOTAL   = fleetEntries.length;
@@ -255,9 +543,21 @@ type View = "table" | "cards" | "map";
 
 export function FleetStatusScreen() {
   const { triggerRefresh } = useRefresh();
+  const openAddVehicle = useAddVehicle();
   const [page,    setPage]    = useState(1);
   const [view,    setView]    = useState<View>("table");
   const [search,  setSearch]  = useState("");
+
+  // Filter values
+  const [dateFilter,   setDateFilter]   = useState("today");
+  const [typeFilter,   setTypeFilter]   = useState("all");
+  const [regionFilter, setRegionFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  // Only one dropdown open at a time
+  const [openDd, setOpenDd] = useState<"date" | "type" | "region" | "status" | null>(null);
+  const openDdFor  = (key: typeof openDd) => () => setOpenDd(key);
+  const closeDd    = () => setOpenDd(null);
 
   const pageSize = view === "cards" ? 6 : PAGE_SIZE;
   const pages    = Math.ceil(TOTAL / pageSize);
@@ -276,7 +576,7 @@ export function FleetStatusScreen() {
   }
 
   return (
-    <div className="fleet-status-screen">
+    <div className="fleet-status-screen screen-enter">
 
       {/* ── Header ── */}
       <div className="fs-header">
@@ -298,11 +598,7 @@ export function FleetStatusScreen() {
           </div>
         </div>
         <div className="fs-header-actions">
-          <button className="button button-secondary" type="button">
-            <AppIcon name="upload2Fill" size={14} />
-            <span>Export report</span>
-          </button>
-          <button className="button button-primary" type="button">
+          <button className="button button-primary" type="button" onClick={openAddVehicle}>
             <AppIcon name="addLine" size={14} />
             <span>Add vehicle</span>
           </button>
@@ -368,32 +664,54 @@ export function FleetStatusScreen() {
             </div>
 
             {/* Today */}
-            <button className="fs-filter-btn" type="button">
-              <img src={icons.calendarEventLine} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
-              Today
-              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
-            </button>
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.calendarEventLine} width={14} height={14} alt="" className="app-icon" />}
+              label="Today"
+              options={DATE_OPTIONS}
+              value={dateFilter}
+              onChange={v => { setDateFilter(v); closeDd(); }}
+              isOpen={openDd === "date"}
+              onOpen={openDdFor("date")}
+              onClose={closeDd}
+            />
 
             {/* Type */}
-            <button className="fs-filter-btn" type="button">
-              <img src={icons.truckFill1} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
-              Type
-              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
-            </button>
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.truckFill1} width={14} height={14} alt="" className="app-icon" />}
+              label="Type"
+              options={TYPE_OPTIONS}
+              value={typeFilter}
+              onChange={v => { setTypeFilter(v); closeDd(); }}
+              isOpen={openDd === "type"}
+              onOpen={openDdFor("type")}
+              onClose={closeDd}
+            />
 
             {/* Region */}
-            <button className="fs-filter-btn" type="button">
-              <img src={icons.locationLine} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
-              Region
-              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
-            </button>
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.locationLine} width={14} height={14} alt="" className="app-icon" />}
+              label="Region"
+              options={REGION_OPTIONS}
+              value={regionFilter}
+              onChange={v => { setRegionFilter(v); closeDd(); }}
+              isOpen={openDd === "region"}
+              onOpen={openDdFor("region")}
+              onClose={closeDd}
+              searchable
+              searchPlaceholder="Search region..."
+            />
 
             {/* Status */}
-            <button className="fs-filter-btn" type="button">
-              <img src={icons.dotCircleFill} width={14} height={14} alt="" className="app-icon fs-filter-icon" />
-              Status:
-              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className="app-icon fs-filter-chevron" />
-            </button>
+            <MapFilterDropdown
+              triggerIcon={<img src={icons.dotCircleFill} width={14} height={14} alt="" className="app-icon" />}
+              label="Status:"
+              options={STATUS_OPTIONS}
+              value={statusFilter}
+              onChange={v => { setStatusFilter(v); closeDd(); }}
+              isOpen={openDd === "status"}
+              onOpen={openDdFor("status")}
+              onClose={closeDd}
+            />
           </div>
 
           {/* View toggle */}
@@ -437,6 +755,9 @@ export function FleetStatusScreen() {
           </div>
         </div>
 
+        {/* Map view */}
+        {view === "map" && <FleetMapView />}
+
         {/* Card grid */}
         {view === "cards" && (
           <div className="fs-card-grid">
@@ -466,7 +787,7 @@ export function FleetStatusScreen() {
             </thead>
             <tbody>
               {visible.map((row, i) => (
-                <tr key={row.id}>
+                <tr key={`${page}-${row.id}`} style={{ animationDelay: `${i * 18}ms` }}>
                   {/* Driver */}
                   <td>
                     <div className="fs-driver-cell">

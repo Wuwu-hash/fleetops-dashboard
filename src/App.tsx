@@ -9,7 +9,7 @@ export function App() {
   const [page, setPage] = useState<Page>("Overview");
   return (
     <DashboardShell currentPage={page} navigate={setPage}>
-      {page === "Fleet status" ? <FleetStatusScreen /> : <OverviewScreen />}
+      {page === "Fleet status" ? <FleetStatusScreen key="fleet" /> : <OverviewScreen key="overview" />}
     </DashboardShell>
   );
 }

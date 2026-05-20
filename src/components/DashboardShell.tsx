@@ -16,10 +16,11 @@ import { Toast } from "./Toast";
 export const NavigationContext = createContext<(page: string) => void>(() => {});
 export const useNavigate       = () => useContext(NavigationContext);
 
-export const AddNewContext    = createContext<() => void>(() => {});
-export const ExportContext    = createContext<() => void>(() => {});
-export const CustomizeContext = createContext<() => void>(() => {});
-export const ToastContext     = createContext<(msg: string) => void>(() => {});
+export const AddNewContext      = createContext<() => void>(() => {});
+export const AddVehicleContext  = createContext<() => void>(() => {});
+export const ExportContext      = createContext<() => void>(() => {});
+export const CustomizeContext   = createContext<() => void>(() => {});
+export const ToastContext       = createContext<(msg: string) => void>(() => {});
 export const RefreshContext   = createContext<{ isRefreshing: boolean; triggerRefresh: () => void }>({
   isRefreshing: false,
   triggerRefresh: () => {},
@@ -30,6 +31,7 @@ export const ThemeContext = createContext<{ theme: "light" | "dark"; setTheme: (
 });
 
 export const useAddNew        = () => useContext(AddNewContext);
+export const useAddVehicle    = () => useContext(AddVehicleContext);
 export const useExportReport  = () => useContext(ExportContext);
 export const useCustomize     = () => useContext(CustomizeContext);
 export const useToast         = () => useContext(ToastContext);
@@ -50,9 +52,12 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
   const [theme, setThemeState] = useState<"light" | "dark">(getInitialTheme);
 
   const setTheme = useCallback((t: "light" | "dark") => {
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
+    root.setAttribute("data-theme", t);
     setThemeState(t);
     localStorage.setItem("fleetops-theme", t);
-    document.documentElement.setAttribute("data-theme", t);
+    setTimeout(() => root.classList.remove("theme-transitioning"), 200);
   }, []);
 
   useEffect(() => {
@@ -88,6 +93,7 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
     <NavigationContext.Provider value={navigate}>
     <RefreshContext.Provider value={{ isRefreshing, triggerRefresh }}>
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
+    <AddVehicleContext.Provider value={() => setVehicleOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
     <CustomizeContext.Provider value={() => setCustomizeOpen(true)}>
     <ToastContext.Provider value={showToast}>
@@ -192,6 +198,7 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
     </ToastContext.Provider>
     </CustomizeContext.Provider>
     </ExportContext.Provider>
+    </AddVehicleContext.Provider>
     </AddNewContext.Provider>
     </RefreshContext.Provider>
     </NavigationContext.Provider>

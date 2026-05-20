@@ -34,6 +34,27 @@
   box-sizing: border-box;
 }
 
+/* ── Screen fade-in (nav tab switch only) ────────────────────── */
+@keyframes screenFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.screen-enter {
+  animation: screenFadeIn 220ms ease forwards;
+}
+
+/* ── Theme transition — only active during the switch ────────── */
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition:
+    background-color 180ms ease,
+    color            160ms ease,
+    border-color     160ms ease,
+    fill             160ms ease !important;
+}
+
 html,
 body,
 #root {
@@ -4086,7 +4107,7 @@ a:focus-visible {
 
 /* ── Buttons ──────────────────────────────────────────────────── */
 [data-theme="dark"] .button-secondary {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -4436,8 +4457,12 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .modal-close-btn {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .modal-close-btn img {
+  filter: invert(1);
 }
 
 [data-theme="dark"] .modal-close-btn:hover {
@@ -4446,12 +4471,12 @@ a:focus-visible {
 
 /* ── Add New modal cards ──────────────────────────────────────── */
 [data-theme="dark"] .add-new-card {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="dark"] .add-new-card:hover {
-  background: #2c2a30;
+  background: #0e0c0f;
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -4468,8 +4493,9 @@ a:focus-visible {
   color: #fff;
 }
 
-[data-theme="dark"] .ns-input {
-  background: #232127;
+[data-theme="dark"] .ns-input,
+[data-theme="dark"] .ns-textarea {
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
@@ -4488,8 +4514,12 @@ a:focus-visible {
   color: rgba(255, 255, 255, 0.35);
 }
 
+[data-theme="dark"] .ns-chevron {
+  filter: invert(1);
+}
+
 [data-theme="dark"] .ds-container {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -4516,7 +4546,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .ns-checkbox {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.15);
 }
 
@@ -4540,6 +4570,7 @@ a:focus-visible {
 [data-theme="dark"] .ns-bulk-btn {
   background: #232127;
   border-color: rgba(255, 146, 86, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dark"] .ns-bulk-btn:hover {
@@ -4547,7 +4578,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .ns-footer {
-  background: #232127;
+  background: #060405;
 }
 
 [data-theme="dark"] .ns-btn--cancel {
@@ -4570,8 +4601,12 @@ a:focus-visible {
   border-bottom-color: rgba(255, 255, 255, 0.05);
 }
 
+[data-theme="dark"] .bu-body {
+  background: #1b1a1d;
+}
+
 [data-theme="dark"] .bu-dropzone {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -4581,7 +4616,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .bu-extracting-box {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -4628,13 +4663,17 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .bu-doc-card-header {
-  background: #232127;
+  background: #060405;
   border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="dark"] .bu-doc-file-icon {
-  background: #1b1a1d;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .bu-doc-file-icon img {
+  filter: invert(1) opacity(0.5);
 }
 
 [data-theme="dark"] .bu-doc-filename {
@@ -4669,6 +4708,14 @@ a:focus-visible {
   background: rgba(229, 72, 77, 0.18);
 }
 
+[data-theme="dark"] .bu-doc-remove svg path {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .bu-back-btn {
+  color: #fff;
+}
+
 /* ── Export Report modal ──────────────────────────────────────── */
 [data-theme="dark"] .export-section-label {
   color: #fff;
@@ -4695,7 +4742,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .export-date-input {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
@@ -4721,12 +4768,12 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .export-checkbox {
-  background: #232127;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.15);
 }
 
 [data-theme="dark"] .export-footer {
-  background: #232127;
+  background: #060405;
   border-top-color: rgba(255, 255, 255, 0.05);
 }
 
@@ -4827,7 +4874,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .cust-footer {
-  background: #232127;
+  background: #060405;
   border-top-color: rgba(255, 255, 255, 0.05);
 }
 
@@ -5444,7 +5491,7 @@ a:focus-visible {
 
 /* ── Dark mode ────────────────────────────────────────────────── */
 [data-theme="dark"] .fs-search {
-  background: #1b1a1d;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -5457,7 +5504,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-filter-btn {
-  background: #1b1a1d;
+  background: #060405;
   border-color: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
@@ -5470,6 +5517,11 @@ a:focus-visible {
   filter: brightness(0) invert(1);
 }
 
+[data-theme="dark"] .fs-search-icon {
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+
 [data-theme="dark"] .fs-filter-chevron {
   filter: brightness(0) invert(1);
 }
@@ -5480,12 +5532,12 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-view-btn {
-  color: rgba(255, 255, 255, 0.4);
+  color: #fff;
 }
 
 [data-theme="dark"] .fs-table thead th {
   color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.03);
+  background: #060405;
   border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -5494,7 +5546,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-table tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
+  background: #060405;
 }
 
 [data-theme="dark"] .fs-table tbody tr:hover {
@@ -5510,11 +5562,15 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-plate {
-  color: #fff;
+  color: var(--text-secondary);
 }
 
 [data-theme="dark"] .fs-vehicle-icon {
   filter: invert(1);
+}
+
+[data-theme="dark"] .fs-service-icon {
+  filter: none;
 }
 
 [data-theme="dark"] .fs-route-origin {
@@ -5570,7 +5626,18 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-page-btn {
+  background: #060405;
   color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-page-btn--active,
+[data-theme="dark"] .fs-page-btn--active:hover {
+  background: var(--color-primary, #ff9256);
+  color: #fff;
+}
+
+[data-theme="dark"] .fs-page-arrow {
+  background: #060405;
 }
 
 [data-theme="dark"] .fs-page-btn:hover:not(:disabled) {
@@ -5607,7 +5674,7 @@ a:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  padding: 0 14px 14px;
+  padding: 0 16px 16px;
 }
 
 .fs-card {
@@ -5798,7 +5865,7 @@ a:focus-visible {
 }
 
 [data-theme="dark"] .fs-card-image-wrap {
-  background: #111;
+  background: #060405;
 }
 
 [data-theme="dark"] .fs-card-more {
@@ -5836,4 +5903,380 @@ a:focus-visible {
 
 [data-theme="dark"] .fs-card-loadbar-track {
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Fleet map view (fs-map-*) ───────────────────────────────────────────── */
+
+.fs-map-wrap {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  height: 540px;
+}
+
+.fs-map-area {
+  flex: 1;
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.fs-map-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Pins */
+.fs-map-pin {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.fs-map-pin:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.fs-map-pin--selected {
+  z-index: 20;
+}
+
+.fs-map-pin-ring {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 2px solid;
+  pointer-events: none;
+  animation: fs-pin-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes fs-pin-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.45; }
+  50%       { transform: scale(1.2); opacity: 0.15; }
+}
+
+.fs-map-pin-icon {
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+}
+
+/* Legend */
+.fs-map-legend {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.fs-map-legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(250, 250, 250, 0.95);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: -0.008em;
+  color: #181818;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+}
+
+.fs-map-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Zoom buttons */
+.fs-map-zoom {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fs-map-zoom-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(250, 250, 250, 0.95);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #181818;
+  transition: background 100ms ease;
+}
+
+.fs-map-zoom-btn:hover {
+  background: #fff;
+}
+
+/* Sidebar container */
+.fs-map-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* "All vehicles" header card */
+.fs-map-allveh {
+  flex-shrink: 0;
+  background: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.fs-map-allveh-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: #181818;
+}
+
+/* Scrollable cards list */
+.fs-map-sidebar-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+}
+
+.fs-map-sidebar-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.fs-map-sidebar-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+/* Vehicle card */
+.fs-map-vcard {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 0.8px solid rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color 140ms ease;
+}
+
+.fs-map-vcard:hover {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.fs-map-vcard--selected {
+  border-color: #ff9256;
+}
+
+/* Card header: fafafa bg with vehicle ID */
+.fs-map-vcard-header {
+  padding: 14px 12px 12px;
+  background: #fafafa;
+  border-bottom: 0.8px solid rgba(0, 0, 0, 0.04);
+}
+
+.fs-map-vcard-id {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: var(--text-secondary);
+}
+
+/* Card body */
+.fs-map-vcard-body {
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Driver name + route on same row */
+.fs-map-vcard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fs-map-vcard-driver {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.fs-map-vcard-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.fs-map-vcard-origin {
+  color: var(--text-primary);
+  white-space: nowrap;
+  letter-spacing: -0.006em;
+}
+
+.fs-map-arrow {
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.fs-map-vcard-dest {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  letter-spacing: -0.004em;
+}
+
+/* Divider */
+.fs-map-vcard-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Stats row */
+.fs-map-vcard-stats {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fs-map-vcard-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fs-map-vcard-stat-l {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.4);
+  letter-spacing: -0.004em;
+  white-space: nowrap;
+}
+
+.fs-map-vcard-stat-v {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: #181818;
+  white-space: nowrap;
+}
+
+/* Dark mode overrides */
+[data-theme="dark"] .fs-map-area {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-map-legend-chip {
+  background: rgba(30, 30, 30, 0.95);
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .fs-map-zoom-btn {
+  background: rgba(30, 30, 30, 0.95);
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .fs-map-zoom-btn:hover {
+  background: rgba(40, 40, 40, 0.95);
+}
+
+[data-theme="dark"] .fs-map-allveh {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-map-allveh-label {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .fs-map-vcard {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-map-vcard:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .fs-map-vcard--selected {
+  border-color: #ff9256;
+}
+
+[data-theme="dark"] .fs-map-vcard-header {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .fs-map-vcard-driver {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .fs-map-vcard-dest {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-map-vcard-divider {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .fs-map-vcard-stat-l {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .fs-map-vcard-stat-v {
+  color: #e0e0e0;
 }

@@ -17,7 +17,7 @@ function metricIcon(icon: string) {
 
 export function OverviewScreen() {
   return (
-    <div className="overview-screen">
+    <div className="overview-screen screen-enter">
       <PageIntro />
 
       <section className="metrics-panel" aria-label="Key metrics">

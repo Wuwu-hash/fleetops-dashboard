@@ -337,9 +337,9 @@ export function BulkReviewModal({ mode, initialCards, preservedCount, onBack, on
         {/* ── Header ─────────────────────────────────────────── */}
         <div className="bu-header">
           <div className="bu-header-row1">
-            <button className="modal-close-btn" type="button" aria-label="Go back" onClick={handleBack}>
+            <button className="modal-close-btn bu-back-btn" type="button" aria-label="Go back" onClick={handleBack}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M10 12.5L5.5 8L10 3.5" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M10 12.5L5.5 8L10 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
             <button className="modal-close-btn" type="button" aria-label="Close" onClick={dismiss}>
