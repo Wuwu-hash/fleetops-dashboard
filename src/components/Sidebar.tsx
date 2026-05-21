@@ -25,7 +25,7 @@ function navIconName(icon: string, active: boolean): IconName {
     case "truck-fill":
       return "truckFill"; // unused — handled by TruckFilledIcon
     case "group-line":
-      return "groupLine";
+      return active ? "group2Filled" : "groupLine";
     case "pie-chart-2-line":
       return "pieChart2Line";
     case "map-line":

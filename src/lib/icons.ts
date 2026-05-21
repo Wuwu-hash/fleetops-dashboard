@@ -8,6 +8,7 @@ export const icons = {
   truckFill: icon("truck-fill.svg"),
   truckFillBlack: icon("truck-fill black stroke.svg"),
   groupLine: icon("group-line.svg"),
+  group2Filled: icon("group_2_filled.svg"),
   pieChart2Line: icon("pie-chart-2-line.svg"),
   mapLine: icon("map-line.svg"),
   guideFill: icon("guide-fill.svg"),
@@ -70,6 +71,14 @@ export const icons = {
   alertFilled: icon("alert_filled.svg"),
   mapFilled: icon("map_filled.svg"),
   mapLineSolid: icon("map_line.svg"),
+  starFilled: icon("star_filled.svg"),
+  starLine: icon("star_line.svg"),
+  checkCircleFilled: icon("check_circle_filled.svg"),
+  checkCircleRegular: icon("check_circle_regular.svg"),
+  chat1Filled: icon("chat_1_filled.svg"),
+  lightningRegular: icon("lightning_regular.svg"),
+  tree4Regular: icon("tree_4_regular.svg"),
+  safeShieldRegular: icon("safe_shield_regular.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;
