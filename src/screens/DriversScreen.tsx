@@ -1,8 +1,9 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AppIcon } from "../components/AppIcon";
 import { MetricCard } from "../components/MetricCard";
 import { MapFilterDropdown } from "../components/MapFilterDropdown";
+import { useAddDriver } from "../components/DashboardShell";
 import { driverEntries, drvKpis, DRV_PAGE_SIZE } from "../data/drivers";
 import type { DriverEntry, DriverStatus, ComplianceFlag } from "../data/drivers";
 import { icons } from "../lib/icons";
@@ -32,10 +33,10 @@ function vehicleIcon(kind: DriverEntry["vehicleKind"]) {
 // ── Status helpers ────────────────────────────────────────────────────────────
 function statusClass(s: DriverStatus) {
   switch (s) {
-    case "Active":    return "drv-status drv-status--active";
-    case "On leave":  return "drv-status drv-status--leave";
-    case "Off duty":  return "drv-status drv-status--off";
-    case "Suspended": return "drv-status drv-status--suspended";
+    case "Active":    return "badge badge-success";
+    case "On leave":  return "badge badge-warning";
+    case "Off duty":  return "badge badge-neutral";
+    case "Suspended": return "badge badge-danger";
   }
 }
 
@@ -50,10 +51,10 @@ function statusDotClass(s: DriverStatus) {
 
 // ── Compliance helpers ────────────────────────────────────────────────────────
 function complianceClass(c: ComplianceFlag) {
-  if (c === "Clean") return "drv-compliance drv-compliance--clean";
-  if (c === "Insurance 3d") return "drv-compliance drv-compliance--critical";
-  if (c === "License 7d")   return "drv-compliance drv-compliance--urgent";
-  return "drv-compliance drv-compliance--warn";
+  if (c === "Clean")        return "badge badge-success";
+  if (c === "Insurance 3d") return "badge badge-danger";
+  if (c === "License 7d")   return "badge badge-warning";
+  return "badge badge-warning";
 }
 
 
@@ -99,15 +100,35 @@ function ChevronsRight() {
 
 // ── Main screen ───────────────────────────────────────────────────────────────
 export function DriversScreen() {
+  const openAddDriver = useAddDriver();
+
   const [search,     setSearch]     = useState("");
   const [region,     setRegion]     = useState("all");
   const [statusFilt, setStatusFilt] = useState("all");
   const [compliance, setCompliance] = useState("all");
   const [page,       setPage]       = useState(1);
   const [openDd,     setOpenDd]     = useState<"region" | "status" | "compliance" | null>(null);
+  const [sortBy,     setSortBy]     = useState<"most-active" | "latest" | "oldest">("most-active");
+  const [sortOpen,   setSortOpen]   = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
 
   const openDdFor = (key: typeof openDd) => () => setOpenDd(key);
   const closeDd   = () => setOpenDd(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setSortOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [sortOpen]);
+
+  const SORT_OPTIONS = [
+    { value: "most-active" as const, label: "Most active" },
+    { value: "latest"      as const, label: "Latest"      },
+    { value: "oldest"      as const, label: "Oldest"      },
+  ];
 
   const filtered = driverEntries.filter(d => {
     if (search && !d.name.toLowerCase().includes(search.toLowerCase()) && !d.vehicle.toLowerCase().includes(search.toLowerCase())) return false;
@@ -148,7 +169,7 @@ export function DriversScreen() {
             </p>
           </div>
         </div>
-        <button className="drv-add-btn">
+        <button className="drv-add-btn" type="button" onClick={openAddDriver}>
           <AppIcon name="addLine" size={14} />
           Add drivers
         </button>
@@ -231,11 +252,43 @@ export function DriversScreen() {
               onClose={closeDd}
             />
           </div>
+
+          {/* Sort dropdown */}
+          <div className="sh-sort-root" ref={sortRef}>
+            <button
+              type="button"
+              className={`sh-sort-trigger${sortOpen ? " sh-sort-trigger--open" : ""}`}
+              onClick={() => setSortOpen(v => !v)}
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+            >
+              <img src={icons.sortAscendingRegular} width={14} height={14} alt="" className="app-icon sh-sort-icon" />
+              <span className="sh-sort-label">Sort by: </span>
+              <span className="sh-sort-value">{SORT_OPTIONS.find(o => o.value === sortBy)?.label}</span>
+              <img src={icons.arrowDownSLine} width={16} height={16} alt="" className={`app-icon sh-sort-chevron${sortOpen ? " sh-sort-chevron--open" : ""}`} />
+            </button>
+            {sortOpen && (
+              <div className="sh-sort-panel" role="listbox">
+                {SORT_OPTIONS.map(opt => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={sortBy === opt.value}
+                    className={`sh-sort-option${sortBy === opt.value ? " sh-sort-option--selected" : ""}`}
+                    onClick={() => { setSortBy(opt.value); setSortOpen(false); }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Table */}
-        <div className="fs-table-wrap">
-          <table className="fs-table">
+        <div className="table-wrap" style={{ minHeight: 'unset' }}>
+          <table className="data-table">
             <thead>
               <tr>
                 <th style={{ width: 160 }}>Driver</th>
@@ -246,9 +299,8 @@ export function DriversScreen() {
                 <th>Trips</th>
                 <th>Rating</th>
                 <th>Compliance</th>
-                <th className="fs-th-action">
-                  <img src={icons.more2Fill} width={14} height={14} alt="" className="app-icon" style={{ opacity: 0 }} />
-                </th>
+                <th style={{ width: 46 }} />
+                <th style={{ width: 58 }} />
               </tr>
             </thead>
             <tbody>
@@ -256,12 +308,12 @@ export function DriversScreen() {
                 <tr key={`${page}-${d.id}`} style={{ animationDelay: `${i * 18}ms` }}>
                   {/* Driver */}
                   <td>
-                    <div className="fs-driver-cell">
+                    <div className="driver-cell">
                       <div className="drv-avatar-wrap">
-                        <img src={driverAvatar(d)} alt={d.name} className="fs-driver-avatar" />
+                        <img src={driverAvatar(d)} alt={d.name} className="drv-avatar" />
                         <span className={statusDotClass(d.status)} />
                       </div>
-                      <span className="fs-driver-name">{d.name}</span>
+                      <span className="table-strong">{d.name}</span>
                     </div>
                   </td>
 
@@ -275,9 +327,9 @@ export function DriversScreen() {
 
                   {/* Vehicle */}
                   <td>
-                    <div className="fs-vehicle-cell">
-                      <img src={vehicleIcon(d.vehicleKind)} width={12} height={12} alt="" className="app-icon fs-vehicle-icon" />
-                      <span className="fs-plate">{d.vehicle}</span>
+                    <div className="vehicle-cell">
+                      <img src={vehicleIcon(d.vehicleKind)} width={12} height={12} alt="" className="app-icon vehicle-type-icon" />
+                      <span className="vehicle-id">{d.vehicle}</span>
                     </div>
                   </td>
 
@@ -285,10 +337,10 @@ export function DriversScreen() {
                   <td><span className={statusClass(d.status)}>{d.status}</span></td>
 
                   {/* Current route */}
-                  <td><span className="drv-route">{d.currentRoute}</span></td>
+                  <td><span className="route-cell">{d.currentRoute}</span></td>
 
                   {/* Trips */}
-                  <td><span className="drv-trips">{d.trips}</span></td>
+                  <td><span className="table-strong">{d.trips}</span></td>
 
                   {/* Rating */}
                   <td>
@@ -301,11 +353,15 @@ export function DriversScreen() {
                   {/* Compliance */}
                   <td><span className={complianceClass(d.compliance)}>{d.compliance}</span></td>
 
-                  {/* Actions */}
-                  <td className="fs-action-cell">
-                    <button className="icon-ghost" type="button" aria-label="Message driver">
-                      <img src={icons.chat1Filled} width={14} height={14} alt="" className="app-icon" />
+                  {/* Chat */}
+                  <td className="drv-chat-cell">
+                    <button className="icon-ghost drv-row-chat" type="button" aria-label="Message driver">
+                      <img src={icons.chat1Filled} width={14} height={14} alt="" className="app-icon" style={{ width: 14, height: 14, flexShrink: 0 }} />
                     </button>
+                  </td>
+
+                  {/* More */}
+                  <td className="drv-more-cell">
                     <button className="icon-ghost fs-row-more" type="button" aria-label="More options">
                       <AppIcon name="more2Fill" size={14} />
                     </button>

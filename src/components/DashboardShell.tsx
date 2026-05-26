@@ -5,6 +5,7 @@ import { TopBar } from "./TopBar";
 import { AddNewModal } from "./AddNewModal";
 import { NewShipmentModal } from "./NewShipmentModal";
 import { AddVehicleModal } from "./AddVehicleModal";
+import { AddDriverModal } from "./AddDriverModal";
 import { BulkUploadModal } from "./BulkUploadModal";
 import type { BulkUploadMode } from "./BulkUploadModal";
 import { BulkReviewModal } from "./BulkReviewModal";
@@ -18,6 +19,7 @@ export const useNavigate       = () => useContext(NavigationContext);
 
 export const AddNewContext      = createContext<() => void>(() => {});
 export const AddVehicleContext  = createContext<() => void>(() => {});
+export const AddDriverContext   = createContext<() => void>(() => {});
 export const ExportContext      = createContext<() => void>(() => {});
 export const CustomizeContext   = createContext<() => void>(() => {});
 export const ToastContext       = createContext<(msg: string) => void>(() => {});
@@ -32,6 +34,7 @@ export const ThemeContext = createContext<{ theme: "light" | "dark"; setTheme: (
 
 export const useAddNew        = () => useContext(AddNewContext);
 export const useAddVehicle    = () => useContext(AddVehicleContext);
+export const useAddDriver     = () => useContext(AddDriverContext);
 export const useExportReport  = () => useContext(ExportContext);
 export const useCustomize     = () => useContext(CustomizeContext);
 export const useToast         = () => useContext(ToastContext);
@@ -68,6 +71,7 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
   const [addNewOpen,     setAddNewOpen]     = useState(false);
   const [shipmentOpen,   setShipmentOpen]   = useState(false);
   const [vehicleOpen,    setVehicleOpen]    = useState(false);
+  const [driverOpen,     setDriverOpen]     = useState(false);
   const [bulkUploadMode, setBulkUploadMode] = useState<BulkUploadMode | null>(null);
   const [bulkReview,     setBulkReview]     = useState<{ mode: BulkUploadMode; cards: ReviewCard[] } | null>(null);
   const [exportOpen,     setExportOpen]     = useState(false);
@@ -94,6 +98,7 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
     <RefreshContext.Provider value={{ isRefreshing, triggerRefresh }}>
     <AddNewContext.Provider value={() => setAddNewOpen(true)}>
     <AddVehicleContext.Provider value={() => setVehicleOpen(true)}>
+    <AddDriverContext.Provider value={() => setDriverOpen(true)}>
     <ExportContext.Provider value={() => setExportOpen(true)}>
     <CustomizeContext.Provider value={() => setCustomizeOpen(true)}>
     <ToastContext.Provider value={showToast}>
@@ -129,6 +134,14 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
             onClose={() => setVehicleOpen(false)}
             onCreated={() => showToast("Vehicle added to fleet")}
             onBulkUpload={() => { setVehicleOpen(false); setBulkUploadMode("vehicle"); }}
+          />
+        )}
+
+        {driverOpen && (
+          <AddDriverModal
+            onClose={() => setDriverOpen(false)}
+            onCreated={() => showToast("Driver added to fleet")}
+            onBulkUpload={() => { setDriverOpen(false); setBulkUploadMode("shipment"); }}
           />
         )}
 
@@ -198,6 +211,7 @@ export function DashboardShell({ currentPage, navigate, children }: DashboardShe
     </ToastContext.Provider>
     </CustomizeContext.Provider>
     </ExportContext.Provider>
+    </AddDriverContext.Provider>
     </AddVehicleContext.Provider>
     </AddNewContext.Provider>
     </RefreshContext.Provider>

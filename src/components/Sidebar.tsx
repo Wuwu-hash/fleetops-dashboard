@@ -82,13 +82,14 @@ export function Sidebar({ currentPage, collapsed, onToggle }: SidebarProps) {
               <div className="nav-items">
                 {section.items.map((item) => {
                   const active = item.label === currentPage;
+                  const navigable = ["Overview", "Fleet status", "Drivers"].includes(item.label);
                   return (
                     <button
                       key={item.label}
                       className={`nav-item${active ? " active" : ""}${collapsed ? " nav-item--icon-only" : ""}`}
                       type="button"
                       aria-label={item.label}
-                      onClick={() => navigate(item.label)}
+                      onClick={() => { if (navigable) navigate(item.label); }}
                     >
                       {item.icon === "truck-fill"
                         ? active

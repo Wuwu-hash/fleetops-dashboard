@@ -43,6 +43,7 @@ export const icons = {
   more2Fill: icon("more-2-fill.svg"),
   calendarEventLine: icon("calendar-event-line.svg"),
   arrowDownSLine: icon("arrow-down-s-line.svg"),
+  sortAscendingRegular: icon("sort_ascending_regular.svg"),
   truckFill1: icon("truck-fill-1.svg"),
   fullscreenLine: icon("fullscreen-line.svg"),
   ship2Line: icon("ship-2-line.svg"),
@@ -79,6 +80,7 @@ export const icons = {
   lightningRegular: icon("lightning_regular.svg"),
   tree4Regular: icon("tree_4_regular.svg"),
   safeShieldRegular: icon("safe_shield_regular.svg"),
+  listCheck3Filled: icon("list_check_3_filled.svg"),
 } as const;
 
 export type IconName = keyof typeof icons;
