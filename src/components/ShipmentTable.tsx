@@ -83,6 +83,7 @@ export function ShipmentTable() {
               </button>
             ))}
           </div>
+
           <ShipmentDateDropdown
             value={dateFilter}
             onChange={setDateFilter}
@@ -108,7 +109,7 @@ export function ShipmentTable() {
               <th>Status</th>
             </tr>
           </thead>
-          <tbody className={!isRefreshing ? "content-appear" : undefined} key={isRefreshing ? "skeleton" : "content"}>
+          <tbody className={!isRefreshing ? "content-appear" : undefined} key={isRefreshing ? "skeleton" : `${activeTab}-${dateFilter}`}>
             {isRefreshing ? (
               [80,70,100,120,90,80,70].map((_, i) => (
                 <tr key={i}>

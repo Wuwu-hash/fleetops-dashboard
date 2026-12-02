@@ -3,10 +3,10 @@ import { AppIcon } from "./AppIcon";
 import { MapFilterDropdown } from "./MapFilterDropdown";
 import type { FilterOption } from "./MapFilterDropdown";
 import { icons } from "../lib/icons";
-import { useRefresh, useTheme } from "./DashboardShell";
+import { useRefresh } from "./DashboardShell";
 
-const mapUrl     = new URL("../../assets/icons/Map.png",          import.meta.url).href;
-const mapUrlDark = new URL("../../assets/icons/Dark mode map.svg", import.meta.url).href;
+const mapUrl     = new URL("../../assets/maps/map-light.jpg", import.meta.url).href;
+const mapUrlDark = new URL("../../assets/maps/map-dark.jpg",  import.meta.url).href;
 
 const avatar1 = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
 const avatar2 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
@@ -125,7 +125,6 @@ const VEHICLE_OPTIONS: FilterOption[] = [
 
 export function MapCard() {
   const { isRefreshing } = useRefresh();
-  const { theme } = useTheme();
   const [activePin,     setActivePin]     = useState<VehiclePin | null>(null);
   const [openDropdown,  setOpenDropdown]  = useState<string | null>(null);
   const [statusFilter,  setStatusFilter]  = useState("all");
@@ -159,7 +158,12 @@ export function MapCard() {
         {isRefreshing ? (
           <div className="skel-map-fill" />
         ) : (
-        <img src={theme === "dark" ? mapUrlDark : mapUrl} alt="Fleet map overview" className="map-bg-img" />
+        <>
+          {/* Both maps are always loaded; CSS shows the one for the theme, so
+              switching theme never waits on an image download. */}
+          <img src={mapUrl} alt="Fleet map overview" className="map-bg-img map-img--light" />
+          <img src={mapUrlDark} alt="" aria-hidden="true" className="map-bg-img map-img--dark" />
+        </>
         )}
 
         {/* Header overlay — always visible */}

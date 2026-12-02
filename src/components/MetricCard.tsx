@@ -1,6 +1,7 @@
 import { AppIcon } from "./AppIcon";
 import { Sk } from "./Sk";
 import { useRefresh } from "./DashboardShell";
+import { useCountUp } from "../hooks/useCountUp";
 import type { IconName } from "../lib/icons";
 
 type MetricCardProps = {
@@ -22,8 +23,9 @@ export function MetricCard({
 }: MetricCardProps) {
   const { isRefreshing } = useRefresh();
   const slashIdx = value.indexOf(" / ");
-  const mainValue = slashIdx !== -1 ? value.slice(0, slashIdx) : value;
+  const rawMain = slashIdx !== -1 ? value.slice(0, slashIdx) : value;
   const subValue = slashIdx !== -1 ? value.slice(slashIdx) : null;
+  const mainValue = useCountUp(rawMain);
 
   return (
     <article className="metric-card">

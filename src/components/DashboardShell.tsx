@@ -1,4 +1,5 @@
 import { useState, createContext, useContext, useCallback, useEffect } from "react";
+import { flushSync } from "react-dom";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -54,13 +55,29 @@ type DashboardShellProps = {
 export function DashboardShell({ currentPage, navigate, children }: DashboardShellProps) {
   const [theme, setThemeState] = useState<"light" | "dark">(getInitialTheme);
 
+  /*
+    One crossfade of the whole page rather than a transition on every element.
+
+    The old version put a colour transition on `*` for 200ms. On a page this
+    size that is thousands of transitions at once, and anything they did not
+    cover — images, icon filters, shadows — snapped instantly, so the page
+    changed in pieces. A view transition snapshots the page before and after
+    and fades between the two, so everything moves together. Browsers without
+    it, and readers who ask for reduced motion, get an instant switch.
+  */
   const setTheme = useCallback((t: "light" | "dark") => {
-    const root = document.documentElement;
-    root.classList.add("theme-transitioning");
-    root.setAttribute("data-theme", t);
-    setThemeState(t);
+    const apply = () => {
+      document.documentElement.setAttribute("data-theme", t);
+      flushSync(() => setThemeState(t));
+    };
     localStorage.setItem("fleetops-theme", t);
-    setTimeout(() => root.classList.remove("theme-transitioning"), 200);
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && typeof document.startViewTransition === "function") {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }, []);
 
   useEffect(() => {

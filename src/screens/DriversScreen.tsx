@@ -139,11 +139,17 @@ export function DriversScreen() {
     return true;
   });
 
-  const totalPages  = Math.max(1, Math.ceil(filtered.length / DRV_PAGE_SIZE));
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === "most-active") return b.trips - a.trips;
+    if (sortBy === "latest")      return b.id - a.id;
+    return a.id - b.id;
+  });
+
+  const totalPages  = Math.max(1, Math.ceil(sorted.length / DRV_PAGE_SIZE));
   const safePageIdx = Math.min(page, totalPages);
-  const pageSlice   = filtered.slice((safePageIdx - 1) * DRV_PAGE_SIZE, safePageIdx * DRV_PAGE_SIZE);
+  const pageSlice   = sorted.slice((safePageIdx - 1) * DRV_PAGE_SIZE, safePageIdx * DRV_PAGE_SIZE);
   const start       = (safePageIdx - 1) * DRV_PAGE_SIZE;
-  const end         = Math.min(safePageIdx * DRV_PAGE_SIZE, filtered.length);
+  const end         = Math.min(safePageIdx * DRV_PAGE_SIZE, sorted.length);
 
   function goTo(p: number) {
     if (p < 1 || p > totalPages) return;
@@ -303,9 +309,9 @@ export function DriversScreen() {
                 <th style={{ width: 58 }} />
               </tr>
             </thead>
-            <tbody>
+            <tbody key={`${statusFilt}-${region}-${sortBy}-${page}`}>
               {pageSlice.map((d, i) => (
-                <tr key={`${page}-${d.id}`} style={{ animationDelay: `${i * 18}ms` }}>
+                <tr key={`${page}-${d.id}`} style={{ animationDelay: `${i * 45}ms` }}>
                   {/* Driver */}
                   <td>
                     <div className="driver-cell">
@@ -337,7 +343,25 @@ export function DriversScreen() {
                   <td><span className={statusClass(d.status)}>{d.status}</span></td>
 
                   {/* Current route */}
-                  <td><span className="route-cell">{d.currentRoute}</span></td>
+                  <td>
+                    {(() => {
+                      const [origin, dest] = d.currentRoute.split(" → ");
+                      return (
+                        <div className="route-col">
+                          <div className="route-col-stop">
+                            <span className="route-icon-wrap">
+                              <span className="route-dot route-dot--origin" />
+                            </span>
+                            <span className="route-col-name">{origin}</span>
+                          </div>
+                          <div className="route-col-stop">
+                            <AppIcon name="locationLine" size={12} className="route-icon-dest" />
+                            <span className="route-col-name route-col-name--muted">{dest}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </td>
 
                   {/* Trips */}
                   <td><span className="table-strong">{d.trips}</span></td>

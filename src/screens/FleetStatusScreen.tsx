@@ -5,9 +5,10 @@ import { fleetEntries, fsKpis, PAGE_SIZE, type FleetEntry } from "../data/fleetS
 import { icons } from "../lib/icons";
 import { useRefresh, useTheme, useAddVehicle } from "../components/DashboardShell";
 import { MapFilterDropdown } from "../components/MapFilterDropdown";
+import { useCountUp } from "../hooks/useCountUp";
 
-const mapBgLight = new URL("../../assets/icons/Map.png",           import.meta.url).href;
-const mapBgDark  = new URL("../../assets/icons/Dark mode map.png", import.meta.url).href;
+const mapBgLight = new URL("../../assets/maps/map-light.jpg", import.meta.url).href;
+const mapBgDark  = new URL("../../assets/maps/map-dark.jpg",  import.meta.url).href;
 
 const avatarF  = new URL("../../assets/Avatar on overview/Ellipse 5.png",   import.meta.url).href;
 const avatarM1 = new URL("../../assets/Avatar on overview/Ellipse 5-1.png", import.meta.url).href;
@@ -28,6 +29,21 @@ const cardImgNoBg = (n: number) =>
 
 const CARD_IMGS      = [1,2,3,4,5,6].map(cardImg);
 const CARD_IMGS_NOBG = [1,2,3,4,5,6].map(cardImgNoBg);
+
+/**
+ * The card view swaps its vehicle images with the theme. Fetched once in the
+ * background, so the first theme switch does not wait on a download.
+ */
+let cardImgsWarmed = false;
+function warmCardImages() {
+  if (cardImgsWarmed) return;
+  cardImgsWarmed = true;
+  for (const src of [...CARD_IMGS, ...CARD_IMGS_NOBG]) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+  }
+}
 
 // ── Filter options ─────────────────────────────────────────────────────────────
 const DATE_OPTIONS = [
@@ -87,9 +103,23 @@ function Sparkline({ bars }: { bars: readonly number[] }) {
   return (
     <div className="fs-sparkline">
       {bars.map((h, i) => (
-        <div key={i} className="fs-sparkline-bar" style={{ height: h }} />
+        <div key={i} className="fs-sparkline-bar" style={{ height: h, animationDelay: `${i * 50}ms` }} />
       ))}
     </div>
+  );
+}
+
+function KpiValue({ raw }: { raw: string }) {
+  const [primary, secondary] = raw.includes("/")
+    ? raw.split("/").map(s => s.trim())
+    : [raw, null];
+  const p = useCountUp(primary);
+  const s = useCountUp(secondary ?? "");
+  return (
+    <>
+      {p}
+      {secondary && <span className="fs-kpi-value-secondary"> / {s}</span>}
+    </>
   );
 }
 
@@ -335,7 +365,6 @@ const STATUS_BADGE_FS: Record<string, string> = {
 };
 
 function FleetMapView() {
-  const { theme } = useTheme();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [hoveredPin, setHoveredPin] = useState<{ entry: FleetEntry; x: number; y: number } | null>(null);
   const cardRefs = useRef<Record<number, HTMLButtonElement | null>>({});
@@ -357,7 +386,9 @@ function FleetMapView() {
 
       {/* Left: map */}
       <div className="fs-map-area">
-        <img src={theme === "dark" ? mapBgDark : mapBgLight} alt="Fleet map" className="fs-map-bg" />
+        {/* Both always loaded; CSS shows the one for the theme. */}
+        <img src={mapBgLight} alt="Fleet map" className="fs-map-bg map-img--light" />
+        <img src={mapBgDark} alt="" aria-hidden="true" className="fs-map-bg map-img--dark" />
 
         {/* Vehicle pins */}
         {MAP_PINS.map(pin => {
@@ -536,13 +567,30 @@ function FleetMapView() {
 
 // ── Main screen ───────────────────────────────────────────────────────────────
 
-const TOTAL   = fleetEntries.length;
-const PAGES   = Math.ceil(TOTAL / PAGE_SIZE);
-
 type View = "table" | "cards" | "map";
+
+const REGION_CITIES: Record<string, string[]> = {
+  lagos:  ["Lagos", "Oshodi", "Ikeja", "VI", "Lekki", "Apapa", "Tin Can", "Ikorodu", "Surulere", "Yaba", "Ajah", "Sagamu"],
+  kano:   ["Kano", "Zaria", "Katsina", "Maiduguri"],
+  rivers: ["PH", "Aba", "Calabar", "Uyo", "Warri", "Asaba", "Benin"],
+  benue:  ["Benue"],
+  kogi:   ["Kogi", "Lokoja"],
+  yobe:   ["Yobe"],
+  ogun:   ["Ogun", "Abeokuta", "Sagamu"],
+  osun:   ["Osun"],
+  gombe:  ["Gombe", "Adamawa"],
+};
+
+const STATUS_VALUE_MAP: Record<string, string> = {
+  "in-transit": "In transit",
+  "delayed":    "Delayed",
+  "idle":       "Idle",
+  "upcoming":   "Upcoming",
+};
 
 export function FleetStatusScreen() {
   const { triggerRefresh } = useRefresh();
+  useEffect(warmCardImages, []);
   const openAddVehicle = useAddVehicle();
   const [page,    setPage]    = useState(1);
   const [view,    setView]    = useState<View>("table");
@@ -559,16 +607,33 @@ export function FleetStatusScreen() {
   const openDdFor  = (key: typeof openDd) => () => setOpenDd(key);
   const closeDd    = () => setOpenDd(null);
 
+  const filtered = fleetEntries.filter(entry => {
+    const q = search.toLowerCase();
+    if (q && !entry.driver.toLowerCase().includes(q) && !entry.vehicle.toLowerCase().includes(q) && !entry.origin.toLowerCase().includes(q) && !entry.destination.toLowerCase().includes(q)) return false;
+    if (typeFilter !== "all" && entry.kind !== typeFilter) return false;
+    if (regionFilter !== "all") {
+      const cities = REGION_CITIES[regionFilter] ?? [];
+      if (!cities.includes(entry.origin) && !cities.includes(entry.destination)) return false;
+    }
+    if (statusFilter !== "all" && entry.status !== STATUS_VALUE_MAP[statusFilter]) return false;
+    return true;
+  });
+
   const pageSize = view === "cards" ? 6 : PAGE_SIZE;
-  const pages    = Math.ceil(TOTAL / pageSize);
-  const start    = (page - 1) * pageSize;
-  const visible  = fleetEntries.slice(start, start + pageSize);
-  const end      = Math.min(start + pageSize, TOTAL);
+  const total    = filtered.length;
+  const pages    = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, pages);
+  const start    = (safePage - 1) * pageSize;
+  const visible  = filtered.slice(start, start + pageSize);
+  const end      = Math.min(start + pageSize, total);
 
   function goTo(p: number) {
     if (p < 1 || p > pages) return;
     setPage(p);
   }
+
+  // Reset to page 1 whenever filters change
+  useEffect(() => { setPage(1); }, [search, typeFilter, regionFilter, statusFilter]);
 
   function switchView(v: View) {
     setView(v);
@@ -609,9 +674,6 @@ export function FleetStatusScreen() {
       <div className="card fs-kpi-card">
         <div className="fs-kpi-inner">
           {fsKpis.map((kpi, i) => {
-            const [primary, secondary] = kpi.value.includes("/")
-              ? kpi.value.split("/").map(s => s.trim())
-              : [kpi.value, null];
             return (
               <>
                 <div key={kpi.key} className="fs-kpi-section">
@@ -626,8 +688,7 @@ export function FleetStatusScreen() {
                   </div>
                   <div className="fs-kpi-body">
                     <div className="fs-kpi-value">
-                      {primary}
-                      {secondary && <span className="fs-kpi-value-secondary"> / {secondary}</span>}
+                      <KpiValue raw={kpi.value} />
                     </div>
                     <div className="fs-kpi-bottom">
                       <Sparkline bars={kpi.bars} />
@@ -787,7 +848,7 @@ export function FleetStatusScreen() {
             </thead>
             <tbody>
               {visible.map((row, i) => (
-                <tr key={`${page}-${row.id}`} style={{ animationDelay: `${i * 18}ms` }}>
+                <tr key={`${page}-${row.id}`} style={{ animationDelay: `${i * 45}ms` }}>
                   {/* Driver */}
                   <td>
                     <div className="fs-driver-cell">
@@ -815,15 +876,16 @@ export function FleetStatusScreen() {
 
                   {/* Route */}
                   <td>
-                    <div className="fs-route-cell">
-                      <div className="fs-route-origin">
-                        <span className="fs-route-dot" />
-                        {row.origin}
+                    <div className="route-col">
+                      <div className="route-col-stop">
+                        <span className="route-icon-wrap">
+                          <span className="route-dot route-dot--origin" />
+                        </span>
+                        <span className="route-col-name">{row.origin}</span>
                       </div>
-                      <div className="fs-route-dash-line" />
-                      <div className="fs-route-dest">
-                        <span className="fs-route-dot-dest" />
-                        {row.destination}
+                      <div className="route-col-stop">
+                        <AppIcon name="locationLine" size={12} className="route-icon-dest" />
+                        <span className="route-col-name route-col-name--muted">{row.destination}</span>
                       </div>
                     </div>
                   </td>
@@ -855,18 +917,18 @@ export function FleetStatusScreen() {
         {/* Pagination */}
         {view !== "map" && <div className="fs-pagination">
           <span className="fs-pagination-info">
-            Showing {start + 1}–{end} of {TOTAL} entries
+            Showing {total === 0 ? 0 : start + 1}–{end} of {total} entries
           </span>
           <div className="fs-pagination-controls">
-            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(1)} disabled={page === 1} aria-label="First page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(1)} disabled={safePage === 1} aria-label="First page">
               <ChevronsLeft />
             </button>
-            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(safePage - 1)} disabled={safePage === 1} aria-label="Previous page">
               <ChevronLeft />
             </button>
 
             {Array.from({ length: pages }, (_, i) => i + 1).map(p => {
-              const showPage = p === 1 || p === pages || Math.abs(p - page) <= 1;
+              const showPage = p === 1 || p === pages || Math.abs(p - safePage) <= 1;
               const showEllipsisAfter  = p === page - 2 && page - 2 > 1;
               const showEllipsisBefore = p === page + 2 && page + 2 < pages;
               if (!showPage && !showEllipsisAfter && !showEllipsisBefore) return null;
@@ -876,19 +938,19 @@ export function FleetStatusScreen() {
               return (
                 <button
                   key={p}
-                  className={`fs-page-btn${page === p ? " fs-page-btn--active" : ""}`}
+                  className={`fs-page-btn${safePage === p ? " fs-page-btn--active" : ""}`}
                   onClick={() => goTo(p)}
-                  aria-current={page === p ? "page" : undefined}
+                  aria-current={safePage === p ? "page" : undefined}
                 >
                   {p}
                 </button>
               );
             })}
 
-            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(safePage + 1)} disabled={safePage === pages} aria-label="Next page">
               <ChevronRight />
             </button>
-            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(pages)} disabled={page === pages} aria-label="Last page">
+            <button className="fs-page-btn fs-page-arrow" onClick={() => goTo(pages)} disabled={safePage === pages} aria-label="Last page">
               <ChevronsRight />
             </button>
           </div>

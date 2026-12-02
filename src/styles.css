@@ -34,26 +34,86 @@
   box-sizing: border-box;
 }
 
-/* ── Screen fade-in (nav tab switch only) ────────────────────── */
+/* ── Screen crossfade ────────────────────────────────────────── */
 @keyframes screenFadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes screenFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes rowSlideIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes barRise {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
 }
 
 .screen-enter {
   animation: screenFadeIn 220ms ease forwards;
 }
 
-/* ── Theme transition — only active during the switch ────────── */
-.theme-transitioning *,
-.theme-transitioning *::before,
-.theme-transitioning *::after {
-  transition:
-    background-color 180ms ease,
-    color            160ms ease,
-    border-color     160ms ease,
-    fill             160ms ease !important;
+/* Crossfade container */
+.screen-crossfade-wrap {
+  position: relative;
 }
+
+.screen-exit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: screenFadeOut 220ms ease forwards;
+  z-index: 0;
+}
+
+.screen-enter-layer {
+  position: relative;
+  animation: screenFadeIn 260ms ease forwards;
+  z-index: 1;
+}
+
+/* ── Table row stagger ───────────────────────────────────────── */
+.data-table tbody tr,
+.fs-table  tbody tr {
+  animation: rowSlideIn 280ms ease backwards;
+}
+
+.data-table tbody tr:nth-child(1),  .fs-table tbody tr:nth-child(1)  { animation-delay:   0ms; }
+.data-table tbody tr:nth-child(2),  .fs-table tbody tr:nth-child(2)  { animation-delay:  45ms; }
+.data-table tbody tr:nth-child(3),  .fs-table tbody tr:nth-child(3)  { animation-delay:  90ms; }
+.data-table tbody tr:nth-child(4),  .fs-table tbody tr:nth-child(4)  { animation-delay: 135ms; }
+.data-table tbody tr:nth-child(5),  .fs-table tbody tr:nth-child(5)  { animation-delay: 180ms; }
+.data-table tbody tr:nth-child(6),  .fs-table tbody tr:nth-child(6)  { animation-delay: 220ms; }
+.data-table tbody tr:nth-child(7),  .fs-table tbody tr:nth-child(7)  { animation-delay: 255ms; }
+.data-table tbody tr:nth-child(8),  .fs-table tbody tr:nth-child(8)  { animation-delay: 285ms; }
+.data-table tbody tr:nth-child(9),  .fs-table tbody tr:nth-child(9)  { animation-delay: 310ms; }
+.data-table tbody tr:nth-child(10), .fs-table tbody tr:nth-child(10) { animation-delay: 330ms; }
+
+/* ── Sparkline bar rise ──────────────────────────────────────── */
+.fs-sparkline-bar {
+  transform-origin: bottom;
+  animation: barRise 520ms cubic-bezier(0.34, 1.2, 0.64, 1) backwards;
+}
+
+/* ── Theme switch — one crossfade of the whole page (see setTheme) ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
+/* Both map images are always in the page; only the theme's one shows. */
+.map-img--dark { opacity: 0; }
+/* Fleet Status's light map is in the flow and sizes its area; the dark one lies over it. */
+.fs-map-bg.map-img--dark { position: absolute; inset: 0; }
+[data-theme="dark"] .map-img--light { opacity: 0; }
+[data-theme="dark"] .map-img--dark { opacity: 1; }
 
 html,
 body,
@@ -94,6 +154,8 @@ img {
 
 .app-shell.sidebar-collapsed {
   grid-template-columns: 64px minmax(0, 1fr);
+  --sb-dur: 360ms;
+  --sb-ease: cubic-bezier(0.3, 0, 0.2, 1);
 }
 
 .app-main {
@@ -283,47 +345,169 @@ img {
 }
 
 /* ── Collapsed sidebar ────────────────────────────────────── */
+/*
+  Collapsing is one motion, not a swap. The grid column slides 220 → 64 and
+  every label stays mounted: each one clips itself and fades, so the icons
+  glide to their centred spots instead of jumping there. Labels leave fast
+  (they are in the way) and come back late (after there is room for them).
+*/
 
-.sidebar--collapsed {
-  padding: 0 0 20px 0;
-  gap: 0;
-  overflow: visible;
+.app-shell {
+  /* opening eases out (moving from the first frame); closing is shorter */
+  --sb-dur: 500ms;
+  --sb-ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --sb-fade-in: 450ms cubic-bezier(0.55, 0, 0.45, 1);
+  transition: grid-template-columns var(--sb-dur) var(--sb-ease);
+}
+
+.sidebar {
   position: relative;
   z-index: 10;
 }
 
+.sb-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--sb-fade-in), filter var(--sb-fade-in);
+}
+.sidebar--collapsed .sb-label {
+  opacity: 0;
+  filter: blur(3px);
+  transition: opacity 250ms ease, filter 250ms ease;
+}
+
+/* brand row: the logo slides to centre; the toggle rides the right edge */
+.sidebar-top {
+  position: relative;
+  overflow: hidden;
+  transition: padding-left var(--sb-dur) var(--sb-ease);
+}
+.sidebar-brand {
+  min-width: 0;
+  transition: opacity 160ms ease;
+}
+.sidebar-collapse {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  transition:
+    right var(--sb-dur) var(--sb-ease),
+    transform var(--sb-dur) var(--sb-ease),
+    opacity 160ms ease;
+}
+.sidebar-collapse:active {
+  transform: translateY(-50%) scale(0.92);
+}
 .sidebar--collapsed .sidebar-top {
-  height: 60px;
-  justify-content: center;
-  padding: 0;
+  padding-left: 23px;
   cursor: pointer;
 }
+/* collapsed, the toggle sits on the logo, flipped to point out; hover swaps them */
+.sidebar--collapsed .sidebar-collapse {
+  right: 24px;
+  transform: translateY(-50%) rotate(180deg);
+  opacity: 0;
+}
+.sidebar--collapsed .sidebar-top:hover .sidebar-collapse,
+.sidebar--collapsed .sidebar-collapse:focus-visible {
+  opacity: 1;
+}
+.sidebar--collapsed .sidebar-top:hover .sidebar-brand,
+.sidebar--collapsed .sidebar-top:has(.sidebar-collapse:focus-visible) .sidebar-brand {
+  opacity: 0;
+}
 
+/* search: icon slides to centre, the ⌘K chip fades where it stands */
+.search-trigger {
+  position: relative;
+  overflow: hidden;
+  transition: padding-left var(--sb-dur) var(--sb-ease);
+}
+.search-trigger-main {
+  min-width: 0;
+}
+.search-trigger .kbd {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: opacity var(--sb-fade-in);
+}
 .sidebar--collapsed .search-trigger {
-  justify-content: center;
-  padding: 12px;
+  padding-left: 24px;
+}
+.sidebar--collapsed .search-trigger .kbd {
+  opacity: 0;
+  transition: opacity 250ms ease;
 }
 
-.sidebar--collapsed .sidebar-sections {
-  padding: 21px 8px;
+/* section headings fold their row away rather than vanishing */
+.nav-section {
+  gap: 0;
+}
+/* headings fold their row away when collapsed, so the rail has no gaps. Opening, the
+   row grows on the ease-out (nearly full height in the first ~150ms) while the text
+   fades on a slower in-out curve, so it's still near-invisible while the row is short:
+   no clipped text, no wait. Closing, the text fades first and the row folds after it. */
+.nav-section-label-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-bottom: 8px;
+  transition:
+    grid-template-rows 380ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    padding-bottom 380ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity var(--sb-fade-in);
+}
+.nav-section-label-wrap > .nav-section-label {
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sidebar--collapsed .nav-section-label-wrap {
+  grid-template-rows: 0fr;
+  padding-bottom: 0;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--sb-dur) var(--sb-ease) 60ms,
+    padding-bottom var(--sb-dur) var(--sb-ease) 60ms,
+    opacity 160ms ease;
 }
 
-.sidebar--collapsed .support-section {
-  padding: 0 8px;
-}
-
-.sidebar--collapsed .nav-items {
-  align-items: center;
+/* nav items shrink to a 34px square centred in the 64px rail.
+   border-color starts transparent so gaining the collapsed state's
+   transparent border doesn't fade in from grey (the old outline flash) */
+.nav-item {
+  border-color: transparent;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    width var(--sb-dur) var(--sb-ease),
+    margin-left var(--sb-dur) var(--sb-ease);
 }
 
 .nav-item--icon-only {
-  width: auto;
-  padding: 8px;
-  margin-left: 0;
-  margin-right: 0;
+  width: 34px;
+  margin-left: 15px;
   position: relative;
   overflow: visible;
   border: 1px solid transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell,
+  .sidebar-top,
+  .sidebar-collapse,
+  .search-trigger,
+  .nav-section-label-wrap,
+  .nav-item,
+  .sb-label {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
 }
 
 /* ── Collapsed nav tooltips ───────────────────────────────── */
@@ -583,6 +767,8 @@ img {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .page-intro-copy h1 {
@@ -604,6 +790,7 @@ img {
   color: #ae4b15;
   white-space: nowrap;
   overflow: hidden;
+  max-width: 100%;
 }
 
 .insight-banner--skel {
@@ -616,6 +803,7 @@ img {
 }
 
 .insight-banner p {
+  min-width: 0;
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
@@ -1034,6 +1222,7 @@ img {
 }
 
 .vehicle-id {
+  white-space: nowrap;
   color: rgba(0, 0, 0, 0.4);
   font-size: 12px;
   font-weight: 500;
@@ -1052,17 +1241,25 @@ img {
 .route-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   position: relative;
 }
 
-/* Vertical connector — dashed, aligned to icon center (6px from left) */
+/*
+  Vertical connector — dashed, centred between the two icons on both axes.
+
+  Across: the dot and the pin are both centred 6px in, so the 1px line sits at
+  5.5px — its middle on 6px, not its left edge.
+  Down: each stop is a fixed 16px row, so the dot ends at 11px, and the pin's
+  drawn outline (not its 12px box) starts at 27px. The line takes the middle
+  8px of that gap, 4px clear of each.
+*/
 .route-col::before {
   content: '';
   position: absolute;
-  left: 5px;
-  top: 12px;
-  bottom: 12px;
+  left: 5.5px;
+  top: 15px;
+  height: 8px;
   width: 0;
   border-left: 1px dashed #838383;
 }
@@ -1072,6 +1269,9 @@ img {
   align-items: center;
   gap: 8px;
   position: relative;
+  height: 16px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 /* 12px wrapper aligns origin dot and destination pin to the same x */
@@ -2190,27 +2390,52 @@ a:focus-visible {
 }
 
 @media (max-width: 1180px) {
-  .page-intro,
-  .topbar {
+  /* The top bar is not in here on purpose: its title and buttons stay on one
+     line at every width. */
+  .page-intro {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .page-intro-actions,
-  .topbar-actions {
+  .page-intro-actions {
     width: 100%;
     justify-content: flex-start;
   }
 
+  /*
+    Two by two, with the dividers redrawn as borders. The divider elements
+    only make sense in a single row, so they are hidden and each metric draws
+    its own share of the cross instead: the left column a line on its right,
+    the top row a line underneath. Items sit at children 1, 3, 5 and 7 because
+    a divider follows each of the first three.
+  */
   .metrics-panel {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     height: auto;
-    gap: 16px;
+    gap: 0;
   }
 
   .metrics-panel-item {
-    flex: 1 1 calc(50% - 8px);
-    min-width: 160px;
+    min-width: 0;
+  }
+
+  .metrics-panel-item:nth-child(4n + 1) {
+    padding-right: 20px;
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .metrics-panel-item:nth-child(4n + 3) {
+    padding-left: 20px;
+  }
+
+  .metrics-panel-item:nth-child(-n + 3) {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .metrics-panel-item:nth-child(n + 5) {
+    padding-top: 14px;
   }
 
   .metrics-divider {
@@ -2227,6 +2452,61 @@ a:focus-visible {
   }
 
   .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+  Below 1180 the overview drops to one column. On desktop the three list cards
+  share the height of the map beside them, and their rows are spread with
+  space-between — so once they size to their own content there is no spare
+  height left and the rows touch. Here the lists get a real gap, and the three
+  cards sit side by side rather than each stretching across the page.
+*/
+@media (max-width: 1180px) {
+  .left-panels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .left-panels > .card {
+    min-height: 0;
+  }
+
+  .timeline {
+    gap: 14px;
+  }
+
+  .driver-list,
+  .maintenance-list {
+    gap: 12px;
+  }
+}
+
+/* Too narrow for three: two across, and maintenance takes the full row with
+   its vehicles in two columns so it is not one long thin list. */
+@media (max-width: 1040px) {
+  .left-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .left-panels > .maintenance-card {
+    grid-column: 1 / -1;
+  }
+
+  .maintenance-card .maintenance-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .left-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .maintenance-card .maintenance-list {
     grid-template-columns: 1fr;
   }
 }
@@ -5018,6 +5298,9 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* Lets the one-line insight banner truncate instead of pushing the header's
+     button past the page edge. */
+  min-width: 0;
 }
 
 .fs-heading {
@@ -5139,11 +5422,14 @@ a:focus-visible {
   display: flex;
   align-items: flex-end;
   gap: 6px;
+  min-width: 0;
 }
 
 .fs-sparkline-bar {
-  width: 24px;
-  flex-shrink: 0;
+  /* 24px where there is room; narrower rather than spilling into the next
+     KPI when the four share a smaller screen. */
+  flex: 0 1 24px;
+  min-width: 6px;
   border-radius: 4px;
   background: linear-gradient(to top, rgb(255, 225, 197), rgba(255, 146, 86, 0.8));
 }
@@ -5392,52 +5678,6 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* Route cell */
-.fs-route-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: flex-start;
-}
-
-.fs-route-origin,
-.fs-route-dest {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-primary);
-}
-
-.fs-route-dest {
-  color: var(--text-secondary);
-}
-
-.fs-route-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-primary, #ff9256);
-  flex-shrink: 0;
-}
-
-.fs-route-dash-line {
-  width: 1px;
-  height: 14px;
-  margin-left: 2px;
-  border-left: 1.5px dashed rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
-}
-
-.fs-route-dot-dest {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--text-secondary);
-  opacity: 0.5;
-  flex-shrink: 0;
-}
-
 /* Load bar */
 .fs-load-cell {
   display: flex;
@@ -5679,18 +5919,6 @@ a:focus-visible {
 
 [data-theme="dark"] .fs-service-icon {
   filter: none;
-}
-
-[data-theme="dark"] .fs-route-origin {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-[data-theme="dark"] .fs-route-dest {
-  color: rgba(255, 255, 255, 0.55);
-}
-
-[data-theme="dark"] .fs-route-dash-line {
-  border-left-color: rgba(255, 255, 255, 0.2);
 }
 
 [data-theme="dark"] .fs-load-bar-bg {
@@ -6411,6 +6639,9 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* As .fs-header-copy: lets the insight banner truncate rather than push
+     the add button, and the table under it, past the page edge. */
+  min-width: 0;
 }
 
 .drv-heading {
@@ -6457,6 +6688,8 @@ a:focus-visible {
 }
 
 .drv-add-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;
